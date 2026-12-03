@@ -17,6 +17,40 @@ from ai_soc.evidence import DETECTORS, EvidenceRepository
 from ai_soc.ranking import BASELINES
 from ai_soc.replay import ALL_ARCHIVED, WITHHOLD_DETECTOR, ReplayEngine, ReplayError
 from ai_soc.replay import ReplayRequest, failed_run, load_cases
+from ai_soc.research.folds import audit_duplicates
+from ai_soc.research.references import load_protocol, prepare_cases
+from ai_soc.research.review import import_review, prepare_base_review, prepare_repeat_review, prepare_reserve_review
+from ai_soc.research.support import check_readiness
+
+
+def _research_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--config", type=Path, default=Path("configs/evaluation_v1.json"))
+    parser.add_argument("--snapshot-dir", type=Path, default=Path("data/snapshots/ait-ads-v1"))
+
+
+def _offline_command(options: argparse.Namespace) -> tuple[dict, int]:
+    protocol = load_protocol(options.config)
+    if options.command == "cases":
+        if options.action == "audit-duplicates":
+            return audit_duplicates(options.input_dir, options.snapshot_dir, protocol, options.run_dir), 0
+        rejected = json.loads(options.anchor_rejections.read_bytes()) if options.anchor_rejections else None
+        return prepare_cases(options.snapshot_dir, protocol, options.run_dir, rejected), 0
+    if options.command == "folds":
+        result = check_readiness(options.snapshot_dir, options.draft_dir, protocol, options.run_dir / "readiness.json",
+                                 options.duplicate_dir, options.initial, options.reserve)
+        return result, 0 if result["status"] == "ready" else 1
+    if options.action == "import":
+        return import_review(options.snapshot_dir, options.packet_dir, options.submission, protocol,
+                             options.run_dir / "judgments.json", options.initial_judgments,
+                             interval_waiver=options.interval_waiver), 0
+    if options.stage == "pre-fit" and options.draft_dir:
+        return prepare_base_review(options.snapshot_dir, options.draft_dir, protocol, options.run_dir), 0
+    if options.stage in {"pre-fit-repeat", "pre-fit-reserve-repeat"} and options.packet_dir:
+        return prepare_repeat_review(options.packet_dir, protocol, options.run_dir), 0
+    if options.stage == "pre-fit-reserve" and options.draft_dir and options.packet_dir and options.base_check:
+        return prepare_reserve_review(options.snapshot_dir, options.draft_dir, protocol, options.run_dir,
+                                      options.packet_dir, options.base_check), 0
+    raise ValueError("Missing draft, first packet set or readiness report required by this review stage")
 
 
 def _run_replay(options: argparse.Namespace) -> int:
@@ -72,6 +106,41 @@ def main() -> int:
     replay.add_argument("--config", type=Path, default=Path("configs/baseline_smoke_v1.json"))
     replay.add_argument("--snapshot-dir", type=Path, default=Path("data/snapshots/ait-ads-v1"))
     replay.add_argument("--run-dir", type=Path, default=Path("artifacts/replays"))
+    cases = commands.add_parser("cases", help="Prepare offline research cases")
+    cases_commands = cases.add_subparsers(dest="action", required=True)
+    prepare = cases_commands.add_parser("prepare", help="Derive provisional presets and references")
+    _research_arguments(prepare)
+    prepare.add_argument("--run-dir", type=Path, required=True)
+    prepare.add_argument("--anchor-rejections", type=Path)
+    duplicate = cases_commands.add_parser("audit-duplicates", help="Index exact cross-scenario raw copies")
+    _research_arguments(duplicate)
+    duplicate.add_argument("--input-dir", type=Path, required=True)
+    duplicate.add_argument("--run-dir", type=Path, required=True)
+    review = commands.add_parser("review", help="Prepare and import offline adjudication")
+    review_commands = review.add_subparsers(dest="action", required=True)
+    packets = review_commands.add_parser("prepare", help="Prepare blinded review packets")
+    _research_arguments(packets)
+    packets.add_argument("--stage", required=True, choices=("pre-fit", "pre-fit-repeat", "pre-fit-reserve", "pre-fit-reserve-repeat"))
+    packets.add_argument("--draft-dir", type=Path)
+    packets.add_argument("--packet-dir", type=Path)
+    packets.add_argument("--base-check", type=Path)
+    packets.add_argument("--run-dir", type=Path, required=True)
+    imported = review_commands.add_parser("import", help="Validate an adjudication file against its packet set")
+    _research_arguments(imported)
+    imported.add_argument("--packet-dir", type=Path, required=True)
+    imported.add_argument("--submission", type=Path, required=True)
+    imported.add_argument("--initial-judgments", type=Path)
+    imported.add_argument("--interval-waiver", choices=("D022",), help="Record the approved M3 timing deviation")
+    imported.add_argument("--run-dir", type=Path, required=True)
+    folds = commands.add_parser("folds", help="Check scenario partitions and supervised fit readiness")
+    folds_commands = folds.add_subparsers(dest="action", required=True)
+    readiness = folds_commands.add_parser("check", help="Write fit coverage and blocker report")
+    _research_arguments(readiness)
+    readiness.add_argument("--draft-dir", type=Path, required=True)
+    readiness.add_argument("--duplicate-dir", type=Path)
+    readiness.add_argument("--initial", type=Path, nargs=4, metavar=("PACKETS", "JUDGMENTS", "REPEAT_PACKETS", "REPEAT_JUDGMENTS"))
+    readiness.add_argument("--reserve", type=Path, nargs=4, metavar=("PACKETS", "JUDGMENTS", "REPEAT_PACKETS", "REPEAT_JUDGMENTS"))
+    readiness.add_argument("--run-dir", type=Path, required=True)
 
     options = parser.parse_args()
     if options.command is None:
@@ -85,6 +154,10 @@ def main() -> int:
             return 0
         if options.command == "replay":
             return _run_replay(options)
+        if options.command != "data":
+            result, status = _offline_command(options)
+            print(json.dumps(result, sort_keys=True, indent=2))
+            return status
         spec = CorpusSpec.from_path(options.manifest)
         if options.action == "verify":
             phases = verify_inputs(options.input_dir, spec)
@@ -100,7 +173,7 @@ def main() -> int:
         for note in getattr(error, "__notes__", ()):
             print(note, file=sys.stderr)
         return 130
-    except (OSError, ValueError, csv.Error, BadZipFile, sqlite3.Error) as error:
+    except (OSError, ValueError, LookupError, csv.Error, BadZipFile, sqlite3.Error) as error:
         code = f" [{error.code}]" if isinstance(error, ReplayError) else ""
         print(f"{options.command.capitalize()} operation failed{code}: {error}", file=sys.stderr)
         for note in getattr(error, "__notes__", ()):

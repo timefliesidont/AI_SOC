@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "rubric_version": "step6-v1",
+  "seed": 20261203,
+  "scenarios": ["fox", "harrison", "russellmitchell", "santos", "shaw", "wardbeck", "wheeler", "wilson"],
+  "half_window_s": 3600,
+  "primary_budget": 20,
+  "budgets": [5, 10, 20, 50],
+  "anchor_strata": {
+    "early": ["network_scans", "service_scans", "wpscan", "dirb"],
+    "later": ["webshell", "cracking", "reverse_shell", "privilege_escalation"]
+  },
+  "crosswalk": {
+    "dns_scan": "network_scans",
+    "service_scan": "service_scans",
+    "wpscan": "wpscan",
+    "dirb": "dirb",
+    "webshell_cmd": "webshell",
+    "crack_passwords": "cracking",
+    "online_cracking": "cracking",
+    "escalated_sudo_command": "privilege_escalation"
+  },
+  "distractor_cap": 16,
+  "reserve_cap_per_scenario": 8,
+  "distractor_near_s": 300,
+  "distinct_payload_cap": 2,
+  "positive_cap_per_case": 96,
+  "repeat_fraction": 0.2,
+  "repeat_interval_hours": 48,
+  "min_fit_scenarios_with_both_classes": 4,
+  "min_distinct_fit_units_per_class": 16,
+  "regularization_c": [0.1, 1, 10],
+  "detectors": ["aminer", "suricata", "wazuh"],
+  "review_unit_policies": ["second-signature-v1", "record-v1"]
+}

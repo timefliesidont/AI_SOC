@@ -4,7 +4,7 @@ This semester research project studies incident evidence reconstruction under in
 
 ## Project status
 
-Step 8 is underway under approved decision D021. The real-case baseline is available through the CLI and local investigation browser. Formal pre-fit review remains a separate gate. [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Worklog](docs/WORKLOG.md)
+Step 8 is underway under approved decision D021. The real-case baseline is available through the CLI and local investigation browser. M3 passed pre-fit readiness for both review policies. Portable trainer and scorer import are next. [M3 verification](experiments/2026-12-04-m3-pre-fit/README.md) · [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Worklog](docs/WORKLOG.md)
 
 ## Verify the current milestone
 

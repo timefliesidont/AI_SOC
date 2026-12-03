@@ -1,0 +1,39 @@
+2026-12-04, worktree based on cfadcb9 with M3 source and D022
+Commands run from the repository root using the local locked environment.
+
+$ .venv/bin/python -m pytest -q tests/integration/test_pre_fit.py
+5 passed in 0.06s
+The repeat test rejected an early same-reviewer import by default, accepted and recorded D022 for the same reviewer, and rejected applying D022 to an independent repeat.
+
+$ .venv/bin/python -m ai_soc review import --packet-dir artifacts/research/m3-repeat --submission artifacts/research/m3-repeat/submission.json --initial-judgments artifacts/research/m3-initial/judgments.json --interval-waiver D022 --run-dir artifacts/research/m3-repeat-import
+Exit 0. Base repeat imported 52 packets. Agreement was 66 of 68 record decisions, with 853 seconds elapsed. The two disagreements were first-pass relevant and repeat unknown, and were retained as unknown.
+
+$ .venv/bin/python -m ai_soc folds check --draft-dir artifacts/research/m3-pre-fit --duplicate-dir artifacts/research/m3-duplicates --run-dir artifacts/research/m3-reviewed-readiness --initial artifacts/research/m3-review artifacts/research/m3-initial/judgments.json artifacts/research/m3-repeat artifacts/research/m3-repeat-import/judgments.json
+The report had status blocked, with fit_class_floor and reserve_available true. Grouped passed 49 of 64 checks and record-level passed 52 of 64. The shell wrapper failed on a reserved variable name after the report was written. The saved report, independently parsed before reserve preparation, supplied the blocker and counts.
+
+$ .venv/bin/python -m ai_soc review prepare --stage pre-fit-reserve --draft-dir artifacts/research/m3-pre-fit --packet-dir artifacts/research/m3-review --base-check artifacts/research/m3-reviewed-readiness/readiness.json --run-dir artifacts/research/m3-reserve
+Exit 0. Selected 64 packets, eight per scenario, with no overlap with the base groups.
+
+$ .venv/bin/python -m ai_soc review import --packet-dir artifacts/research/m3-reserve --submission artifacts/research/m3-reserve/submission.json --run-dir artifacts/research/m3-reserve-import
+Exit 0. Imported 74 unrelated record judgments in 64 reserve packets.
+
+$ .venv/bin/python -m ai_soc review prepare --stage pre-fit-reserve-repeat --packet-dir artifacts/research/m3-reserve --run-dir artifacts/research/m3-reserve-repeat
+Exit 0. Prepared 13 reserve repeat packets.
+
+$ .venv/bin/python -m ai_soc review import --packet-dir artifacts/research/m3-reserve-repeat --submission artifacts/research/m3-reserve-repeat/submission.json --initial-judgments artifacts/research/m3-reserve-import/judgments.json --interval-waiver D022 --run-dir artifacts/research/m3-reserve-repeat-import
+Exit 0. Agreement was 15 of 15 record decisions, with 19 seconds elapsed. The whole repeat subset was routine antivirus updates.
+
+$ .venv/bin/python -m ai_soc folds check --draft-dir artifacts/research/m3-pre-fit --duplicate-dir artifacts/research/m3-duplicates --run-dir artifacts/research/m3-final-readiness --initial artifacts/research/m3-review artifacts/research/m3-initial/judgments.json artifacts/research/m3-repeat artifacts/research/m3-repeat-import/judgments.json --reserve artifacts/research/m3-reserve artifacts/research/m3-reserve-import/judgments.json artifacts/research/m3-reserve-repeat artifacts/research/m3-reserve-repeat-import/judgments.json
+Exit 0. Status ready, zero blockers, 128 of 128 checks passed. The grouped and record-level minimum distinct negative counts were 59 and 67, respectively. Minimum distinct positive counts were 751 and 970. At least six scenarios had both classes in every fit. Verified the case, reference, duplicate audit, four review files and fit-example digests. Verified identical fit support for each outer fold after removing its held-out labels from the inputs to the support check.
+
+Re-ran the final folds check with --run-dir artifacts/research/m3-final-reproduction. Exit 0. Both readiness.json and fit-examples.private.json matched their original counterparts byte-for-byte using cmp.
+
+$ AI_SOC_AIT_INPUT_DIR=/private/tmp/ai-soc-feasibility.JIGvTJ AI_SOC_AIT_SNAPSHOT_DIR=data/snapshots/ait-ads-v1 .venv/bin/python -m pytest -q -s
+Verified 2,655,821 observations, raw records and label rows, plus 79 phase windows
+Both endpoint fields present in 306,635 Suricata observations
+.16 anchors matched original archive bytes, locator metadata and raw seconds
+.Real browser and CLI engine matched ranks, chronology and source provenance
+.Verified both real baseline conditions, deterministic replay and 4,172 selected citations
+..................................................
+53 passed in 75.30s (0:01:15)
+Exit 0.

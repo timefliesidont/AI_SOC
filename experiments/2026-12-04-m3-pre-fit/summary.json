@@ -1,0 +1,16 @@
+{
+  "audited_archive_record_count": 2655821,
+  "blockers": [
+    {
+      "code": "missing_pre_fit_review_and_repeat"
+    }
+  ],
+  "candidate_case_groups": 8196,
+  "case_count": 16,
+  "duplicate_payload_count": 0,
+  "fit_partition_policy_check_count": 128,
+  "fold_count": 8,
+  "review_packet_count": 295,
+  "review_packets_sha256": "a518c1a1de0bf5fcf069dc8c8281d97629120f042f30f0e44220c788fe235cb6",
+  "status": "blocked"
+}

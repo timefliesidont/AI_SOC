@@ -1,0 +1,76 @@
+{
+  "blinded_repeat_packet_count": 52,
+  "initial_judgments_sha256": "a1f49a350b13791adb81714e7c3a2a5a57babf117e8ea612e4ede6870f04d1e7",
+  "initial_packet_count": 295,
+  "initial_packet_set_sha256": "a518c1a1de0bf5fcf069dc8c8281d97629120f042f30f0e44220c788fe235cb6",
+  "provisional_first_pass_only_negative_support": {
+    "record-v1": {
+      "by_scenario": {
+        "fox": 2,
+        "harrison": 15,
+        "russellmitchell": 3,
+        "santos": 3,
+        "shaw": 0,
+        "wardbeck": 3,
+        "wheeler": 1,
+        "wilson": 4
+      },
+      "candidate_six_scenario_sets_below_16_negatives": 6,
+      "minimum_distinct_negatives_in_six_scenario_candidate_set": 12,
+      "unique_candidate_six_scenario_sets": 28
+    },
+    "second-signature-v1": {
+      "by_scenario": {
+        "fox": 2,
+        "harrison": 15,
+        "russellmitchell": 3,
+        "santos": 2,
+        "shaw": 0,
+        "wardbeck": 3,
+        "wheeler": 1,
+        "wilson": 4
+      },
+      "candidate_six_scenario_sets_below_16_negatives": 7,
+      "minimum_distinct_negatives_in_six_scenario_candidate_set": 11,
+      "unique_candidate_six_scenario_sets": 28
+    }
+  },
+  "record_judgments_by_packet_kind": {
+    "anchor": {
+      "relevant": 16
+    },
+    "distractor-fit": {
+      "relevant": 44,
+      "unknown": 258,
+      "unrelated": 32
+    },
+    "positive-audit": {
+      "relevant": 23
+    }
+  },
+  "record_judgments_by_reason_code": {
+    "documented_separate_dns_transfer": 9,
+    "documented_separate_dns_transfer_exact_mirror": 5,
+    "main_incident_exact_mirror": 23,
+    "main_incident_http_corroboration": 2,
+    "main_incident_script_corroboration": 19,
+    "published_phase_corroborated": 39,
+    "routine_antivirus_update": 15,
+    "routine_package_fetch": 2,
+    "routine_package_fetch_exact_mirror": 1,
+    "unattributed_auth_or_service_event": 46,
+    "unattributed_dns_observation": 19,
+    "unattributed_metric_change": 3,
+    "unattributed_tls_observation": 124,
+    "unresolved_account_transition_lineage": 25,
+    "unresolved_event_attribution": 41
+  },
+  "repeat_packet_set_sha256": "74603fd6aab76c0893cdbba95a5c4b30b27d56de136c49f860650bdd241b965f",
+  "review_method": "AI-assisted semantic adjudication with local published-label, locator and exact trace corroboration",
+  "reviewed_at": "2026-12-04T01:53:07+05:30",
+  "reviewed_record_presentations": 373,
+  "reviewer": "Codex AI (initial adjudication)",
+  "rubric": "step6-v1",
+  "same_reviewer_repeat_earliest": "2026-12-06T01:53:07+05:30",
+  "status": "first_pass_imported_repeat_pending"
+}

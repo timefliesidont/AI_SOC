@@ -190,3 +190,11 @@ For subsequent decisions record date, alternatives, evidence, trade-offs, conseq
 **Execution update, 2026-12-04.** The user reviewed M1 and authorized automatic continuation from M2 onward. Keep the approved milestone dependencies and scientific gates. Fix recoverable failures, update the relevant project records, and create a local Git commit after each milestone passes. The review checkpoint for each passing engineering milestone is now its recorded verification and commit. Reviewer independence, adjudication and fit eligibility remain governed by D017–D020 and the evaluation protocol.
 
 **Pause update, 2026-12-04.** While M4 was being verified, the user asked whether Codex could complete the pre-fit review and instructed a pause after the current milestone was passing and committed. End at the independent M4 checkpoint. Any future Codex adjudication must record its actual AI reviewer identity and evidence, with the approved independent or 48-hour repeat review still required.
+
+**M3 resumption, 2026-12-04.** The user resumed M3. The initial submission identifies Codex as the AI reviewer. The repeat-review and support gates in D017–D020 still govern eligibility for fitting. [M3 review record](../experiments/2026-12-04-m3-pre-fit/README.md)
+
+## D022 — M3 same-reviewer interval waiver — Accepted, 2026-12-04
+
+**Context and decision.** The first pre-fit adjudication was completed by Codex. Keeping the original interval would delay same-reviewer completion by 48 hours. An independent reviewer would provide stronger evidence of reproducibility. The user explicitly authorized completing M3 immediately with the same reviewer.
+
+**Scope and consequences.** Waive the interval for the M3 base and, if triggered, reserve repeats. Preserve the 20% draws, new packet IDs, evidence requirements, actual reviewer identity and timestamps, disagreements as unknown, and every fit-support floor. Record elapsed seconds and this decision in each waived import. Report the results as immediate same-AI repeat agreement with risk of carryover from the shared context. The regular interval applies to subsequent review stages. [Evaluation procedure](EVALUATION.md#review-packets-and-freeze-order)

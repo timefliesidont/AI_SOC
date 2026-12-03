@@ -1,0 +1,23 @@
+2026-12-04, repository worktree based on cfadcb9 with uncommitted M3 preparation
+Commands run from the repository root using the local locked environment.
+
+$ .venv/bin/python -m ai_soc review import --packet-dir artifacts/research/m3-review --submission artifacts/research/m3-review/ai-first-pass-submission.json --run-dir artifacts/research/m3-initial
+Exit 0. Wrote judgments.json for 295 packets. The agreement field is null.
+
+$ .venv/bin/python -m ai_soc review prepare --stage pre-fit-repeat --packet-dir artifacts/research/m3-review --run-dir artifacts/research/m3-repeat
+Exit 0. Wrote 52 blinded packets and a blank review template. The repeat packet IDs are disjoint from the initial IDs and the reviewer-facing packets carry no first-pass decisions.
+
+$ AI_SOC_AIT_INPUT_DIR=/private/tmp/ai-soc-feasibility.JIGvTJ AI_SOC_AIT_SNAPSHOT_DIR=data/snapshots/ait-ads-v1 .venv/bin/python -m pytest -q -s
+Verified 2,655,821 observations, raw records and label rows, plus 79 phase windows
+Both endpoint fields present in 306,635 Suricata observations
+.16 anchors matched original archive bytes, locator metadata and raw seconds
+.Real browser and CLI engine matched ranks, chronology and source provenance
+.Verified both real baseline conditions, deterministic replay and 4,172 selected citations
+..................................................
+53 passed in 75.52s (0:01:15)
+Exit 0.
+
+$ .venv/bin/python -m ai_soc folds check --draft-dir artifacts/research/m3-pre-fit --duplicate-dir artifacts/research/m3-duplicates --run-dir /private/tmp/ai-soc-m3-firstpass/readiness
+Exit 1. The CLI expects the initial and repeat imports together. Without that pair it reported status blocked and missing_pre_fit_review_and_repeat. No verified fit support was computed.
+
+Local artifact check passed. The imported judgments match the raw file SHA-256 and both packet sets match their canonical JSON fingerprints in first-pass-summary.json. The repeat contains only the permitted reviewer-facing fields. Its earliest same-reviewer timestamp is exactly 48 hours after the initial review timestamp.

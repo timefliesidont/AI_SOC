@@ -1,0 +1,158 @@
+{
+  "anchor_detectors": {
+    "aminer": 9,
+    "suricata": 7
+  },
+  "base_fit_support": {
+    "record-v1": {
+      "checks": 64,
+      "min_negative_units": 12,
+      "min_positive_units": 970,
+      "min_scenarios_with_both_classes": 5,
+      "passed": 52
+    },
+    "second-signature-v1": {
+      "checks": 64,
+      "min_negative_units": 11,
+      "min_positive_units": 751,
+      "min_scenarios_with_both_classes": 5,
+      "passed": 49
+    }
+  },
+  "base_group_record_judgments_after_repeat": {
+    "relevant": 42,
+    "unknown": 260,
+    "unrelated": 32
+  },
+  "base_repeat": {
+    "agreed": 66,
+    "interval_waiver": {
+      "decision": "D022",
+      "elapsed_seconds": 853.0,
+      "required_hours": 48
+    },
+    "matrix": {
+      "relevant": {
+        "relevant": 11,
+        "unknown": 2,
+        "unrelated": 0
+      },
+      "unknown": {
+        "relevant": 0,
+        "unknown": 52,
+        "unrelated": 0
+      },
+      "unrelated": {
+        "relevant": 0,
+        "unknown": 0,
+        "unrelated": 3
+      }
+    },
+    "mode": "intra_review",
+    "packet_set_sha256": "74603fd6aab76c0893cdbba95a5c4b30b27d56de136c49f860650bdd241b965f",
+    "packets": 52,
+    "raw_agreement": 0.9705882352941176,
+    "reviewed_at": "2026-12-04T02:07:20+05:30",
+    "reviewer": "Codex AI (initial adjudication)",
+    "total": 68
+  },
+  "case_catalog_sha256": "adc3dd770a14051dbc4b535dbffafd1e193bab9944d9067504051b4299ded265",
+  "case_reference_count_range": {
+    "group": [
+      103,
+      4722
+    ],
+    "record": [
+      6039,
+      434699
+    ]
+  },
+  "cases": 16,
+  "checks_without_holdout_labels": 128,
+  "decision": "D022",
+  "final_fit_support": {
+    "record-v1": {
+      "checks": 64,
+      "min_negative_units": 67,
+      "min_positive_units": 970,
+      "min_scenarios_with_both_classes": 6,
+      "passed": 64
+    },
+    "second-signature-v1": {
+      "checks": 64,
+      "min_negative_units": 59,
+      "min_positive_units": 751,
+      "min_scenarios_with_both_classes": 6,
+      "passed": 64
+    }
+  },
+  "fit_examples_sha256": "a7a2f47d3a1845282f2f63b7fdb3fdeae5efbc78f9d84c90129d71fc95b8f6c3",
+  "fold_count": 8,
+  "protocol_sha256": "53f06bfdc586fcbfd5228ba0b1c392e8c04a2dc8eb19fd9b75daf14a86f9cc76",
+  "ready_report_file_sha256": "03d916f35ca114720b74ff9d40f1c5c2c2fb64060f3541adb30725266da46a41",
+  "reserve_packet_count": 64,
+  "reserve_packet_set_sha256": "7ce9c133094d9e6f71cd9cb769d38900a034faeaff417ccf6ecb398f0189ee34",
+  "reserve_packets_by_detector": {
+    "suricata": 6,
+    "wazuh": 58
+  },
+  "reserve_packets_by_evidence": {
+    "clamav_update": 58,
+    "documented_other_case": 3,
+    "ubuntu_package_request": 3
+  },
+  "reserve_packets_by_scenario": {
+    "fox": 8,
+    "harrison": 8,
+    "russellmitchell": 8,
+    "santos": 8,
+    "shaw": 8,
+    "wardbeck": 8,
+    "wheeler": 8,
+    "wilson": 8
+  },
+  "reserve_record_judgments_after_repeat": {
+    "unrelated": 74
+  },
+  "reserve_repeat": {
+    "agreed": 15,
+    "interval_waiver": {
+      "decision": "D022",
+      "elapsed_seconds": 19.0,
+      "required_hours": 48
+    },
+    "matrix": {
+      "relevant": {
+        "relevant": 0,
+        "unknown": 0,
+        "unrelated": 0
+      },
+      "unknown": {
+        "relevant": 0,
+        "unknown": 0,
+        "unrelated": 0
+      },
+      "unrelated": {
+        "relevant": 0,
+        "unknown": 0,
+        "unrelated": 15
+      }
+    },
+    "mode": "intra_review",
+    "packet_set_sha256": "56eae5a6b994402cba3ba3b0a26d5675eaa70bebe2697dd2759c846a276c7692",
+    "packets": 13,
+    "raw_agreement": 1.0,
+    "reviewed_at": "2026-12-04T02:09:32+05:30",
+    "reviewer": "Codex AI (initial adjudication)",
+    "total": 15
+  },
+  "review_file_sha256": {
+    "initial_repeat_sha256": "ea151569044a967f0b212e027eda06fdfc726af82ea2eef8e4e34196c1a0e638",
+    "initial_review_sha256": "a1f49a350b13791adb81714e7c3a2a5a57babf117e8ea612e4ede6870f04d1e7",
+    "reserve_repeat_sha256": "871fd698aaa00adb37f9d8de430d9208b157c2b275a8101656bd9cd4e6d96059",
+    "reserve_review_sha256": "308a6d448ea3be21ebac71075ed1b1fa28dcc9841510f6e50831dfac03c8d23a"
+  },
+  "snapshot_id": "6c8b8c110c98669d33a29518647fa31473d6eb81dec6ed079d97cfeb021ea626",
+  "status": "ready",
+  "strict_reference_database_sha256": "ffd265c442432accee2c85a197f7a9bfa2530ea8523bb0a28137d87dc70ee4ef"
+}
