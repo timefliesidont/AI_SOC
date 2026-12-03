@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Local Python environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Third-party downloads and local experiment data
+/sources/base.pdf
+*.zip
+/data/
+/artifacts/
+*.log
+*.sqlite*
+*.db
+*.db-shm
+*.db-wal

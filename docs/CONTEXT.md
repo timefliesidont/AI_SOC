@@ -1,0 +1,32 @@
+# Handoff context — 3 December 2026
+
+## User's objective
+The user is a final-year IT student at IIIT Allahabad working on a semester 7 research project. They want to restart the SOC project from the beginning, collaboratively finalize its goal, papers, technology stack, high-level and low-level pipelines, then create detailed specifications and ordered implementation steps for Codex. They do not envision deploying, orchestrating and monitoring an enterprise system. They prefer brief, clear responses and want the complete process documented for a final PPT and report.
+
+## Source material
+- Srinivas et al., *AI-Augmented SOC: A Survey of LLMs and Agents for Security Automation* (2025), DOI 10.3390/jcp5040095. The original handoff included a local copy at `sources/base.pdf`. [Publisher copy](https://doi.org/10.3390/jcp5040095)
+- `sources/A-reference-project-of-the-paper.txt`: user-supplied reference to https://github.com/zhadyz/AI_SOC. It is a candidate implementation to inspect, not an accepted architecture or verified reproduction of the survey. No repository code has been downloaded or reviewed for this handoff.
+
+The survey addresses log summarization, alert triage, threat intelligence, ticket handling, incident response, report generation, asset discovery/management, and vulnerability management (section 3). Its maturity model (section 4, p. 12) spans manual through fully autonomous SOC operations. Sections 5–7 discuss integration, model reliability, hallucinations, privacy, adversarial robustness, human oversight and evaluation limitations. These are starting points, not a demonstrated novel gap for our project.
+
+## Discussion so far
+The assistant proposed a locally runnable research prototype and four candidate directions:
+
+| Direction | Preliminary complexity | Preliminary research potential |
+|---|---|---|
+| Intelligent log analysis and anomaly detection | Low–medium | Medium |
+| AI-powered alert triage and investigation | Medium | High |
+| Automated incident reconstruction and reporting | Medium–high | High |
+| Multi-agent SOC automation | High | High |
+
+The assistant's preliminary preference was alert triage/investigation combined with incident reconstruction, but this is NOT selected. Suggested constraints (not yet accepted): local frontend, public datasets and simulated incidents, API-based LLMs rather than training, modular architecture without unnecessary microservices, and reproducible experiments. The user explicitly wants to avoid assuming prior midterm progress. Do not import earlier choices as requirements.
+
+## Status at handoff
+Pre-step 1. No final problem statement, research contribution, papers shortlist, technology stack, data source, architecture or experiment design has been selected. No code is assumed present. This handoff is a consolidated record of the active planning discussion, not a verbatim export of all ChatGPT conversations.
+
+## Next conversation at handoff
+Start by exploring practical project directions and what each would actually do. Compare feasibility, available data, evaluation methods and prior work. Work with the user to select one direction rather than unilaterally finalizing it.
+
+## Current status — 3 December 2026
+
+Steps 1–4 are complete. The user chose incident evidence reconstruction with incomplete telemetry on AIT-ADS v1, approved the empirical positioning and bounded manual distractor review, and accepted the local application, stack, and portable offline CPU training. Cloud CPU fitting is available as an option while replay and evaluation run locally. The Step 5 low-level design is drafted for review. [Roadmap](ROADMAP.md) · [Accepted scope](DECISIONS.md#d008--incident-evidence-reconstruction-with-incomplete-telemetry--accepted-2026-12-03) · [PRD](PRD.md) · [HLD](HLD.md) · [LLD](LLD.md)

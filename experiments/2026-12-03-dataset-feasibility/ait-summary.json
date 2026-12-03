@@ -1,0 +1,1151 @@
+{
+  "background_update_spot_checks": {
+    "fox": {
+      "csv_line": 188183,
+      "embedded_record_mentions_freshclam": true,
+      "raw_line": 188182,
+      "rule_describes_database_update": true
+    },
+    "harrison": {
+      "csv_line": 152696,
+      "embedded_record_mentions_freshclam": true,
+      "raw_line": 152695,
+      "rule_describes_database_update": true
+    },
+    "russellmitchell": {
+      "csv_line": 25369,
+      "embedded_record_mentions_freshclam": true,
+      "raw_line": 25368,
+      "rule_describes_database_update": true
+    },
+    "santos": {
+      "csv_line": 115904,
+      "embedded_record_mentions_freshclam": true,
+      "raw_line": 115903,
+      "rule_describes_database_update": true
+    },
+    "shaw": {
+      "csv_line": 49895,
+      "embedded_record_mentions_freshclam": true,
+      "raw_line": 49894,
+      "rule_describes_database_update": true
+    },
+    "wardbeck": {
+      "csv_line": 79860,
+      "embedded_record_mentions_freshclam": true,
+      "raw_line": 79859,
+      "rule_describes_database_update": true
+    },
+    "wheeler": null,
+    "wilson": {
+      "csv_line": 580279,
+      "embedded_record_mentions_freshclam": true,
+      "raw_line": 580278,
+      "rule_describes_database_update": true
+    }
+  },
+  "input_sha256": {
+    "ait_ads.zip": "9f0595c4ebe56ac9223763881f55369dd4f249a8108064e4ae108eb3309aeeb9",
+    "alerts_csv.zip": "2bf1a81527a3fe15d92079a7834c9d77c5305546e15569657d2097d6294825c3",
+    "labels.csv": "633e09b42772eabbbe5b48598220860eead60b7352efb01973fc45a5034290c0"
+  },
+  "raw_order_audit": {
+    "fox": {
+      "raw_fields_by_detector": {
+        "AMiner": {
+          "has_embedded_log": 10581,
+          "rows": 10581
+        },
+        "Suricata": {
+          "has_alert_id": 11084,
+          "has_embedded_log": 0,
+          "has_src_and_dest_ip": 11084,
+          "rows": 11084
+        },
+        "Wazuh": {
+          "has_alert_id": 451439,
+          "has_embedded_log": 451439,
+          "has_src_and_dest_ip": 0,
+          "rows": 451439
+        }
+      },
+      "row_order_key_mismatches": 0
+    },
+    "harrison": {
+      "raw_fields_by_detector": {
+        "AMiner": {
+          "has_embedded_log": 10194,
+          "rows": 10194
+        },
+        "Suricata": {
+          "has_alert_id": 67384,
+          "has_embedded_log": 0,
+          "has_src_and_dest_ip": 67384,
+          "rows": 67384
+        },
+        "Wazuh": {
+          "has_alert_id": 516370,
+          "has_embedded_log": 516370,
+          "has_src_and_dest_ip": 0,
+          "rows": 516370
+        }
+      },
+      "row_order_key_mismatches": 0
+    },
+    "russellmitchell": {
+      "raw_fields_by_detector": {
+        "AMiner": {
+          "has_embedded_log": 4056,
+          "rows": 4056
+        },
+        "Suricata": {
+          "has_alert_id": 9186,
+          "has_embedded_log": 0,
+          "has_src_and_dest_ip": 9186,
+          "rows": 9186
+        },
+        "Wazuh": {
+          "has_alert_id": 32302,
+          "has_embedded_log": 32302,
+          "has_src_and_dest_ip": 0,
+          "rows": 32302
+        }
+      },
+      "row_order_key_mismatches": 0
+    },
+    "santos": {
+      "raw_fields_by_detector": {
+        "AMiner": {
+          "has_embedded_log": 4266,
+          "rows": 4266
+        },
+        "Suricata": {
+          "has_alert_id": 44112,
+          "has_embedded_log": 0,
+          "has_src_and_dest_ip": 44112,
+          "rows": 44112
+        },
+        "Wazuh": {
+          "has_alert_id": 82401,
+          "has_embedded_log": 82401,
+          "has_src_and_dest_ip": 0,
+          "rows": 82401
+        }
+      },
+      "row_order_key_mismatches": 0
+    },
+    "shaw": {
+      "raw_fields_by_detector": {
+        "AMiner": {
+          "has_embedded_log": 2243,
+          "rows": 2243
+        },
+        "Suricata": {
+          "has_alert_id": 16692,
+          "has_embedded_log": 0,
+          "has_src_and_dest_ip": 16692,
+          "rows": 16692
+        },
+        "Wazuh": {
+          "has_alert_id": 51847,
+          "has_embedded_log": 51847,
+          "has_src_and_dest_ip": 0,
+          "rows": 51847
+        }
+      },
+      "row_order_key_mismatches": 0
+    },
+    "wardbeck": {
+      "raw_fields_by_detector": {
+        "AMiner": {
+          "has_embedded_log": 3053,
+          "rows": 3053
+        },
+        "Suricata": {
+          "has_alert_id": 24510,
+          "has_embedded_log": 0,
+          "has_src_and_dest_ip": 24510,
+          "rows": 24510
+        },
+        "Wazuh": {
+          "has_alert_id": 63694,
+          "has_embedded_log": 63694,
+          "has_src_and_dest_ip": 0,
+          "rows": 63694
+        }
+      },
+      "row_order_key_mismatches": 0
+    },
+    "wheeler": {
+      "raw_fields_by_detector": {
+        "AMiner": {
+          "has_embedded_log": 12222,
+          "rows": 12222
+        },
+        "Suricata": {
+          "has_alert_id": 68629,
+          "has_embedded_log": 0,
+          "has_src_and_dest_ip": 68629,
+          "rows": 68629
+        },
+        "Wazuh": {
+          "has_alert_id": 535310,
+          "has_embedded_log": 535310,
+          "has_src_and_dest_ip": 0,
+          "rows": 535310
+        }
+      },
+      "row_order_key_mismatches": 0
+    },
+    "wilson": {
+      "raw_fields_by_detector": {
+        "AMiner": {
+          "has_embedded_log": 8943,
+          "rows": 8943
+        },
+        "Suricata": {
+          "has_alert_id": 65038,
+          "has_embedded_log": 0,
+          "has_src_and_dest_ip": 65038,
+          "rows": 65038
+        },
+        "Wazuh": {
+          "has_alert_id": 560265,
+          "has_embedded_log": 560265,
+          "has_src_and_dest_ip": 0,
+          "rows": 560265
+        }
+      },
+      "row_order_key_mismatches": 0
+    }
+  },
+  "scenarios": {
+    "fox": {
+      "csv_time_labels_disagreeing_with_half_open_phase_windows": 0,
+      "event_labeled_distinct_time_host_ip_signature_keys": 3758,
+      "event_labeled_rows_by_detector": {
+        "AMiner": 9276,
+        "Suricata": 34,
+        "Wazuh": 410608
+      },
+      "event_labeled_rows_by_event_label": {
+        "attacker_change_user": 10,
+        "crack_passwords": 1,
+        "dirb": 410336,
+        "dnsteal": 6,
+        "escalated_sudo_command": 7,
+        "online_cracking": 2,
+        "service_scan": 38,
+        "webshell_cmd": 3,
+        "wpscan": 9515
+      },
+      "event_labeled_rows_by_signature": {
+        "A-Acc-Chr2": 2463,
+        "A-Acc-Clc": 2,
+        "A-Acc-Ent2": 3,
+        "A-Acc-Frq": 1,
+        "A-Acc-Val1": 4736,
+        "A-Acc-Val2": 727,
+        "A-All-Evt": 1333,
+        "A-Aud-Com2": 1,
+        "A-Aud-Com4": 2,
+        "A-Aud-Com6": 3,
+        "A-Dns-Frq": 2,
+        "A-Dns-Val1": 2,
+        "A-Mon-Avg": 1,
+        "S-Flw-Nmp": 24,
+        "S-Htt-Mat": 2,
+        "S-Smt-Rep": 2,
+        "S-Smt-Wel": 2,
+        "S-Tls-Rec": 2,
+        "S-Tls-Ssl": 2,
+        "W-Acc-400": 380023,
+        "W-Acc-500": 14,
+        "W-Acc-Att": 182,
+        "W-Acc-Sus": 462,
+        "W-All-Mul3": 29283,
+        "W-Aut-Pam1": 6,
+        "W-Aut-Sud": 3,
+        "W-Aut-Uid": 1,
+        "W-Err-Fbd1": 83,
+        "W-Err-Fbd2": 551
+      },
+      "event_labeled_rows_by_time_phase_and_detector": {
+        "cracking": {
+          "AMiner": 2,
+          "Suricata": 2
+        },
+        "dirb": {
+          "AMiner": 4481,
+          "Wazuh": 405855
+        },
+        "privilege_escalation": {
+          "AMiner": 7,
+          "Wazuh": 10
+        },
+        "service_scans": {
+          "Suricata": 32,
+          "Wazuh": 6
+        },
+        "service_stop": {
+          "AMiner": 2
+        },
+        "webshell": {
+          "AMiner": 2
+        },
+        "wpscan": {
+          "AMiner": 4778,
+          "Wazuh": 4737
+        }
+      },
+      "event_labeled_rows_marked_outside_by_detector": {
+        "AMiner": 4
+      },
+      "main_phase_distinct_time_host_ip_signature_keys_by_detector": {
+        "AMiner": 810,
+        "Suricata": 14,
+        "Wazuh": 2930
+      },
+      "phase_windows": 10,
+      "rows_by_detector": {
+        "AMiner": 10581,
+        "Suricata": 11084,
+        "Wazuh": 451439
+      },
+      "unmatched_main_phase_rows_by_signature": {
+        "A-Acc-Clc": 2,
+        "A-Acc-Ent2": 1,
+        "A-Acc-Val2": 24,
+        "A-All-Evt": 106,
+        "A-Dns-Clc2": 1,
+        "S-Tls-Hnd": 146,
+        "S-Tls-Rec": 146,
+        "W-Acc-400": 31,
+        "W-All-Evt": 306,
+        "W-All-Ids": 10,
+        "W-All-Mul1": 7,
+        "W-All-Mul2": 3,
+        "W-All-Mul3": 2,
+        "W-Aut-Pam2": 1,
+        "W-Aut-Ssh2": 7,
+        "W-Err-Fbd2": 24,
+        "W-Mai-Inv": 3,
+        "W-Sys-Cav": 10,
+        "W-Sys-Dov": 519,
+        "W-Sys-Fai": 2
+      },
+      "unmatched_rows_inside_a_time_labeled_phase_by_detector": {
+        "AMiner": 141,
+        "Suricata": 309,
+        "Wazuh": 1289
+      }
+    },
+    "harrison": {
+      "csv_time_labels_disagreeing_with_half_open_phase_windows": 0,
+      "event_labeled_distinct_time_host_ip_signature_keys": 51858,
+      "event_labeled_rows_by_detector": {
+        "AMiner": 9450,
+        "Suricata": 47203,
+        "Wazuh": 415409
+      },
+      "event_labeled_rows_by_event_label": {
+        "attacker_change_user": 17,
+        "crack_passwords": 1,
+        "dirb": 415108,
+        "dnsteal": 47190,
+        "escalated_sudo_command": 41,
+        "service_scan": 26,
+        "webshell_cmd": 3,
+        "wpscan": 9676
+      },
+      "event_labeled_rows_by_signature": {
+        "A-Acc-Chr2": 2490,
+        "A-Acc-Clc": 2,
+        "A-Acc-Ent2": 3,
+        "A-Acc-Val1": 4814,
+        "A-Acc-Val2": 747,
+        "A-All-Evt": 1362,
+        "A-Aud-Com2": 8,
+        "A-Aud-Com3": 1,
+        "A-Aud-Com4": 3,
+        "A-Aud-Com6": 14,
+        "A-Dns-Frq": 3,
+        "A-Dns-Val1": 2,
+        "A-Mon-Rng": 1,
+        "S-Dns-Qry3": 47183,
+        "S-Flw-Nmp": 12,
+        "S-Smt-Rep": 2,
+        "S-Smt-Wel": 2,
+        "S-Tls-Rec": 2,
+        "S-Tls-Ssl": 2,
+        "W-Acc-400": 384473,
+        "W-Acc-500": 12,
+        "W-Acc-Att": 184,
+        "W-Acc-Sus": 467,
+        "W-All-Mul3": 29619,
+        "W-Aut-Pam1": 8,
+        "W-Aut-Sud": 4,
+        "W-Aut-Uid": 1,
+        "W-Err-Fbd1": 84,
+        "W-Err-Fbd2": 557
+      },
+      "event_labeled_rows_by_time_phase_and_detector": {
+        "cracking": {
+          "AMiner": 3,
+          "Suricata": 300
+        },
+        "dirb": {
+          "AMiner": 4533,
+          "Suricata": 206,
+          "Wazuh": 410575
+        },
+        "network_scans": {
+          "Suricata": 80
+        },
+        "privilege_escalation": {
+          "AMiner": 45,
+          "Suricata": 6,
+          "Wazuh": 13
+        },
+        "reverse_shell": {
+          "Suricata": 4
+        },
+        "service_scans": {
+          "Suricata": 116,
+          "Wazuh": 6
+        },
+        "service_stop": {
+          "AMiner": 2,
+          "Suricata": 2
+        },
+        "webshell": {
+          "AMiner": 1,
+          "Suricata": 4
+        },
+        "wpscan": {
+          "AMiner": 4861,
+          "Suricata": 8,
+          "Wazuh": 4815
+        }
+      },
+      "event_labeled_rows_marked_outside_by_detector": {
+        "AMiner": 5,
+        "Suricata": 46477
+      },
+      "main_phase_distinct_time_host_ip_signature_keys_by_detector": {
+        "AMiner": 923,
+        "Suricata": 712,
+        "Wazuh": 3800
+      },
+      "phase_windows": 10,
+      "rows_by_detector": {
+        "AMiner": 10194,
+        "Suricata": 67384,
+        "Wazuh": 516370
+      },
+      "unmatched_main_phase_rows_by_signature": {
+        "A-Acc-Clc": 1,
+        "A-Acc-Ent2": 1,
+        "A-Acc-Frq": 1,
+        "A-Acc-Val2": 12,
+        "A-All-Evt": 48,
+        "A-Mon-Avg": 1,
+        "S-Dns-Qry4": 7,
+        "S-Tls-Hnd": 292,
+        "S-Tls-Rec": 293,
+        "S-Tls-Typ": 1,
+        "W-Acc-400": 12,
+        "W-Acc-Cms": 4,
+        "W-All-Evt": 1263,
+        "W-All-Ids": 11,
+        "W-All-Mul1": 37,
+        "W-All-Mul2": 6,
+        "W-Aut-Ssh2": 2,
+        "W-Err-Fbd2": 12,
+        "W-Sys-Cav": 10,
+        "W-Sys-Dov": 657
+      },
+      "unmatched_rows_inside_a_time_labeled_phase_by_detector": {
+        "AMiner": 67,
+        "Suricata": 1526,
+        "Wazuh": 4319
+      }
+    },
+    "russellmitchell": {
+      "csv_time_labels_disagreeing_with_half_open_phase_windows": 0,
+      "event_labeled_distinct_time_host_ip_signature_keys": 154,
+      "event_labeled_rows_by_detector": {
+        "AMiner": 3279,
+        "Suricata": 44,
+        "Wazuh": 7639
+      },
+      "event_labeled_rows_by_event_label": {
+        "attacker_change_user": 9,
+        "crack_passwords": 2,
+        "dirb": 4522,
+        "dnsteal": 6,
+        "escalated_sudo_command": 15,
+        "service_scan": 50,
+        "webshell_cmd": 3,
+        "wpscan": 6355
+      },
+      "event_labeled_rows_by_signature": {
+        "A-Acc-Chr2": 29,
+        "A-Acc-Ent2": 3,
+        "A-Acc-Val1": 3169,
+        "A-Acc-Val2": 16,
+        "A-All-Evt": 45,
+        "A-Aud-Com2": 3,
+        "A-Aud-Com4": 2,
+        "A-Aud-Com6": 6,
+        "A-Dns-Frq": 2,
+        "A-Dns-Val1": 2,
+        "A-Mon-Avg": 1,
+        "A-Mon-Rng": 1,
+        "S-Flw-Nmp": 27,
+        "S-Htt-Res": 1,
+        "S-Smt-Rep": 4,
+        "S-Smt-Wel": 4,
+        "S-Tls-Rec": 4,
+        "S-Tls-Ssl": 4,
+        "W-Acc-400": 7068,
+        "W-Acc-500": 1,
+        "W-Acc-Att": 2,
+        "W-Acc-Sus": 6,
+        "W-All-Mul3": 548,
+        "W-Aut-Pam1": 3,
+        "W-Aut-Sud": 2,
+        "W-Aut-Uid": 1,
+        "W-Err-Fbd1": 1,
+        "W-Err-Fbd2": 7
+      },
+      "event_labeled_rows_by_time_phase_and_detector": {
+        "cracking": {
+          "AMiner": 4
+        },
+        "dirb": {
+          "AMiner": 63,
+          "Wazuh": 4459
+        },
+        "privilege_escalation": {
+          "AMiner": 18,
+          "Wazuh": 6
+        },
+        "service_scans": {
+          "Suricata": 44,
+          "Wazuh": 6
+        },
+        "service_stop": {
+          "AMiner": 2
+        },
+        "webshell": {
+          "AMiner": 1
+        },
+        "wpscan": {
+          "AMiner": 3187,
+          "Wazuh": 3168
+        }
+      },
+      "event_labeled_rows_marked_outside_by_detector": {
+        "AMiner": 4
+      },
+      "main_phase_distinct_time_host_ip_signature_keys_by_detector": {
+        "AMiner": 54,
+        "Suricata": 22,
+        "Wazuh": 74
+      },
+      "phase_windows": 10,
+      "rows_by_detector": {
+        "AMiner": 4056,
+        "Suricata": 9186,
+        "Wazuh": 32302
+      },
+      "unmatched_main_phase_rows_by_signature": {
+        "A-Acc-Clc": 2,
+        "A-Acc-Ent2": 1,
+        "A-Acc-Frq": 1,
+        "A-Acc-Val2": 24,
+        "A-All-Evt": 174,
+        "A-Dns-Frq": 1,
+        "S-Htt-Mat": 1,
+        "S-Tls-Rec": 2,
+        "S-Tls-Typ": 2,
+        "W-Acc-400": 37,
+        "W-All-Evt": 43,
+        "W-All-Ids": 4,
+        "W-All-Mul1": 1,
+        "W-All-Mul2": 1,
+        "W-All-Mul3": 2,
+        "W-Aut-Ssh2": 10,
+        "W-Err-Fbd2": 24,
+        "W-Sys-Cav": 16
+      },
+      "unmatched_rows_inside_a_time_labeled_phase_by_detector": {
+        "AMiner": 203,
+        "Suricata": 169,
+        "Wazuh": 685
+      }
+    },
+    "santos": {
+      "csv_time_labels_disagreeing_with_half_open_phase_windows": 0,
+      "event_labeled_distinct_time_host_ip_signature_keys": 25826,
+      "event_labeled_rows_by_detector": {
+        "AMiner": 3401,
+        "Suricata": 25734,
+        "Wazuh": 7739
+      },
+      "event_labeled_rows_by_event_label": {
+        "attacker_change_user": 17,
+        "crack_passwords": 2,
+        "dirb": 4522,
+        "dnsteal": 25711,
+        "escalated_sudo_command": 28,
+        "online_cracking": 4,
+        "service_scan": 29,
+        "webshell_cmd": 4,
+        "wpscan": 6557
+      },
+      "event_labeled_rows_by_signature": {
+        "A-Acc-Chr2": 33,
+        "A-Acc-Clc": 1,
+        "A-Acc-Ent2": 3,
+        "A-Acc-Val1": 3266,
+        "A-Acc-Val2": 15,
+        "A-All-Evt": 58,
+        "A-Aud-Com2": 6,
+        "A-Aud-Com3": 1,
+        "A-Aud-Com4": 3,
+        "A-Aud-Com6": 11,
+        "A-Dns-Val1": 2,
+        "A-Mon-Avg": 1,
+        "A-Mon-Rng": 1,
+        "S-Dns-Qry3": 25707,
+        "S-Flw-Nmp": 15,
+        "S-Htt-Mat": 4,
+        "S-Smt-Rep": 2,
+        "S-Smt-Wel": 2,
+        "S-Tls-Rec": 2,
+        "S-Tls-Ssl": 2,
+        "W-Acc-400": 7155,
+        "W-Acc-500": 2,
+        "W-Acc-Att": 2,
+        "W-Acc-Sus": 12,
+        "W-All-Mul3": 550,
+        "W-Aut-Pam1": 6,
+        "W-Aut-Sud": 3,
+        "W-Aut-Uid": 1,
+        "W-Err-Fbd1": 1,
+        "W-Err-Fbd2": 7
+      },
+      "event_labeled_rows_by_time_phase_and_detector": {
+        "cracking": {
+          "AMiner": 4,
+          "Suricata": 4
+        },
+        "dirb": {
+          "AMiner": 63,
+          "Wazuh": 4459
+        },
+        "privilege_escalation": {
+          "AMiner": 35,
+          "Wazuh": 10
+        },
+        "service_scans": {
+          "Suricata": 23,
+          "Wazuh": 6
+        },
+        "service_stop": {
+          "AMiner": 2
+        },
+        "webshell": {
+          "AMiner": 2
+        },
+        "wpscan": {
+          "AMiner": 3293,
+          "Wazuh": 3264
+        }
+      },
+      "event_labeled_rows_marked_outside_by_detector": {
+        "AMiner": 2,
+        "Suricata": 25707
+      },
+      "main_phase_distinct_time_host_ip_signature_keys_by_detector": {
+        "AMiner": 64,
+        "Suricata": 11,
+        "Wazuh": 81
+      },
+      "phase_windows": 10,
+      "rows_by_detector": {
+        "AMiner": 4266,
+        "Suricata": 44112,
+        "Wazuh": 82401
+      },
+      "unmatched_main_phase_rows_by_signature": {
+        "A-Acc-Ent2": 1,
+        "A-All-Evt": 33,
+        "S-Dns-Qry4": 2,
+        "S-Flw-Apt": 10,
+        "S-Tls-Hnd": 114,
+        "S-Tls-Rec": 116,
+        "S-Tls-Typ": 2,
+        "W-Acc-400": 8,
+        "W-All-Evt": 250,
+        "W-All-Ids": 10,
+        "W-All-Mul1": 9,
+        "W-All-Mul2": 2,
+        "W-All-Mul3": 1,
+        "W-Aut-Ssh2": 5,
+        "W-Sys-Cav": 8,
+        "W-Sys-Dov": 435
+      },
+      "unmatched_rows_inside_a_time_labeled_phase_by_detector": {
+        "AMiner": 36,
+        "Suricata": 388,
+        "Wazuh": 1415
+      }
+    },
+    "shaw": {
+      "csv_time_labels_disagreeing_with_half_open_phase_windows": 0,
+      "event_labeled_distinct_time_host_ip_signature_keys": 114,
+      "event_labeled_rows_by_detector": {
+        "AMiner": 863,
+        "Wazuh": 5198
+      },
+      "event_labeled_rows_by_event_label": {
+        "attacker_change_user": 17,
+        "crack_passwords": 2,
+        "dirb": 4522,
+        "dns_scan": 9,
+        "dnsteal": 2,
+        "escalated_sudo_command": 28,
+        "webshell_cmd": 3,
+        "wpscan": 1478
+      },
+      "event_labeled_rows_by_signature": {
+        "A-Acc-Chr2": 31,
+        "A-Acc-Ent2": 3,
+        "A-Acc-Val1": 731,
+        "A-Acc-Val2": 17,
+        "A-All-Evt": 49,
+        "A-Aud-Com2": 6,
+        "A-Aud-Com3": 1,
+        "A-Aud-Com4": 3,
+        "A-Aud-Com6": 11,
+        "A-Dns-Chr": 9,
+        "A-Mon-Avg": 1,
+        "A-Mon-Rng": 1,
+        "W-Acc-400": 4796,
+        "W-Acc-500": 2,
+        "W-Acc-Att": 2,
+        "W-Acc-Sus": 12,
+        "W-All-Mul3": 368,
+        "W-Aut-Pam1": 6,
+        "W-Aut-Sud": 3,
+        "W-Aut-Uid": 1,
+        "W-Err-Fbd1": 1,
+        "W-Err-Fbd2": 7
+      },
+      "event_labeled_rows_by_time_phase_and_detector": {
+        "cracking": {
+          "AMiner": 4
+        },
+        "dirb": {
+          "AMiner": 63,
+          "Wazuh": 4459
+        },
+        "network_scans": {
+          "AMiner": 9
+        },
+        "privilege_escalation": {
+          "AMiner": 35,
+          "Wazuh": 10
+        },
+        "service_stop": {
+          "AMiner": 2
+        },
+        "webshell": {
+          "AMiner": 1
+        },
+        "wpscan": {
+          "AMiner": 749,
+          "Wazuh": 729
+        }
+      },
+      "event_labeled_rows_marked_outside_by_detector": {},
+      "main_phase_distinct_time_host_ip_signature_keys_by_detector": {
+        "AMiner": 53,
+        "Wazuh": 60
+      },
+      "phase_windows": 10,
+      "rows_by_detector": {
+        "AMiner": 2243,
+        "Suricata": 16692,
+        "Wazuh": 51847
+      },
+      "unmatched_main_phase_rows_by_signature": {
+        "A-Acc-Clc": 1,
+        "A-Acc-Ent2": 1,
+        "A-Acc-Frq": 1,
+        "A-All-Evt": 2,
+        "A-Aud-Com6": 8,
+        "A-Dns-Val1": 93,
+        "S-Tls-Hnd": 102,
+        "S-Tls-Rec": 102,
+        "W-Acc-400": 2,
+        "W-All-Evt": 201,
+        "W-All-Mul1": 2,
+        "W-All-Mul2": 1,
+        "W-Aut-Ssh2": 1,
+        "W-Sys-Cav": 3,
+        "W-Sys-Dov": 249
+      },
+      "unmatched_rows_inside_a_time_labeled_phase_by_detector": {
+        "AMiner": 106,
+        "Suricata": 204,
+        "Wazuh": 564
+      }
+    },
+    "wardbeck": {
+      "csv_time_labels_disagreeing_with_half_open_phase_windows": 0,
+      "event_labeled_distinct_time_host_ip_signature_keys": 126,
+      "event_labeled_rows_by_detector": {
+        "AMiner": 860,
+        "Suricata": 17,
+        "Wazuh": 5222
+      },
+      "event_labeled_rows_by_event_label": {
+        "attacker_change_user": 10,
+        "crack_passwords": 2,
+        "dirb": 4522,
+        "dnsteal": 4,
+        "escalated_sudo_command": 28,
+        "service_scan": 23,
+        "webshell_cmd": 4,
+        "wpscan": 1506
+      },
+      "event_labeled_rows_by_signature": {
+        "A-Acc-Chr2": 31,
+        "A-Acc-Clc": 1,
+        "A-Acc-Ent2": 3,
+        "A-Acc-Val1": 741,
+        "A-Acc-Val2": 17,
+        "A-All-Evt": 47,
+        "A-Aud-Com2": 5,
+        "A-Aud-Com4": 2,
+        "A-Aud-Com6": 9,
+        "A-Dns-Val1": 2,
+        "A-Mon-Avg": 1,
+        "A-Mon-Rng": 1,
+        "S-Flw-Nmp": 9,
+        "S-Smt-Rep": 2,
+        "S-Smt-Wel": 2,
+        "S-Tls-Rec": 2,
+        "S-Tls-Ssl": 2,
+        "W-Acc-400": 4808,
+        "W-Acc-500": 2,
+        "W-Acc-Att": 2,
+        "W-Acc-Brt": 1,
+        "W-Acc-Cms": 9,
+        "W-Acc-Sus": 12,
+        "W-All-Mul3": 370,
+        "W-Aut-Pam1": 6,
+        "W-Aut-Sud": 3,
+        "W-Aut-Uid": 1,
+        "W-Err-Fbd1": 1,
+        "W-Err-Fbd2": 7
+      },
+      "event_labeled_rows_by_time_phase_and_detector": {
+        "cracking": {
+          "AMiner": 4
+        },
+        "dirb": {
+          "AMiner": 63,
+          "Wazuh": 4459
+        },
+        "privilege_escalation": {
+          "AMiner": 28,
+          "Wazuh": 10
+        },
+        "service_scans": {
+          "Suricata": 17,
+          "Wazuh": 6
+        },
+        "service_stop": {
+          "AMiner": 2
+        },
+        "webshell": {
+          "AMiner": 2
+        },
+        "wpscan": {
+          "AMiner": 759,
+          "Wazuh": 747
+        }
+      },
+      "event_labeled_rows_marked_outside_by_detector": {
+        "AMiner": 2
+      },
+      "main_phase_distinct_time_host_ip_signature_keys_by_detector": {
+        "AMiner": 49,
+        "Suricata": 10,
+        "Wazuh": 65
+      },
+      "phase_windows": 10,
+      "rows_by_detector": {
+        "AMiner": 3053,
+        "Suricata": 24510,
+        "Wazuh": 63694
+      },
+      "unmatched_main_phase_rows_by_signature": {
+        "A-All-Evt": 107,
+        "S-Flw-Apt": 10,
+        "S-Tls-Hnd": 86,
+        "S-Tls-Rec": 88,
+        "S-Tls-Typ": 2,
+        "W-Acc-400": 9,
+        "W-All-Evt": 189,
+        "W-All-Ids": 9,
+        "W-All-Mul1": 2,
+        "W-All-Mul2": 3,
+        "W-Aut-Ssh2": 4,
+        "W-Sys-Cav": 9,
+        "W-Sys-Dov": 402
+      },
+      "unmatched_rows_inside_a_time_labeled_phase_by_detector": {
+        "AMiner": 113,
+        "Suricata": 190,
+        "Wazuh": 640
+      }
+    },
+    "wheeler": {
+      "csv_time_labels_disagreeing_with_half_open_phase_windows": 0,
+      "event_labeled_distinct_time_host_ip_signature_keys": 3370,
+      "event_labeled_rows_by_detector": {
+        "AMiner": 11222,
+        "Suricata": 36,
+        "Wazuh": 419295
+      },
+      "event_labeled_rows_by_event_label": {
+        "attacker_change_user": 9,
+        "dirb": 417174,
+        "dnsteal": 7,
+        "escalated_sudo_command": 28,
+        "service_scan": 42,
+        "webshell_cmd": 2,
+        "wpscan": 13291
+      },
+      "event_labeled_rows_by_signature": {
+        "A-Acc-Chr2": 2486,
+        "A-Acc-Clc": 1,
+        "A-Acc-Ent2": 2,
+        "A-Acc-Val1": 6629,
+        "A-Acc-Val2": 740,
+        "A-All-Evt": 1343,
+        "A-Aud-Com2": 5,
+        "A-Aud-Com4": 2,
+        "A-Aud-Com6": 9,
+        "A-Dns-Frq": 3,
+        "A-Dns-Val1": 2,
+        "S-Flw-Nmp": 24,
+        "S-Htt-Mat": 4,
+        "S-Smt-Rep": 2,
+        "S-Smt-Wel": 2,
+        "S-Tls-Rec": 2,
+        "S-Tls-Ssl": 2,
+        "W-Acc-400": 387515,
+        "W-Acc-500": 5,
+        "W-Acc-Att": 172,
+        "W-Acc-Brt": 1,
+        "W-Acc-Cms": 9,
+        "W-Acc-Sus": 444,
+        "W-All-Mul3": 30501,
+        "W-Aut-Pam1": 5,
+        "W-Aut-Sud": 3,
+        "W-Aut-Uid": 1,
+        "W-Err-Fbd1": 83,
+        "W-Err-Fbd2": 556
+      },
+      "event_labeled_rows_by_time_phase_and_detector": {
+        "dirb": {
+          "AMiner": 4532,
+          "Wazuh": 412642
+        },
+        "privilege_escalation": {
+          "AMiner": 28,
+          "Wazuh": 9
+        },
+        "service_scans": {
+          "Suricata": 36,
+          "Wazuh": 6
+        },
+        "service_stop": {
+          "AMiner": 2
+        },
+        "webshell": {
+          "AMiner": 2
+        },
+        "wpscan": {
+          "AMiner": 6653,
+          "Wazuh": 6638
+        }
+      },
+      "event_labeled_rows_marked_outside_by_detector": {
+        "AMiner": 5
+      },
+      "main_phase_distinct_time_host_ip_signature_keys_by_detector": {
+        "AMiner": 785,
+        "Suricata": 17,
+        "Wazuh": 2563
+      },
+      "phase_windows": 9,
+      "rows_by_detector": {
+        "AMiner": 12222,
+        "Suricata": 68629,
+        "Wazuh": 535310
+      },
+      "unmatched_main_phase_rows_by_signature": {
+        "A-Acc-Ent2": 1,
+        "A-Acc-Val2": 24,
+        "A-All-Evt": 105,
+        "A-Mon-Avg": 1,
+        "S-Dns-Qry3": 200,
+        "S-Flw-Apt": 10,
+        "S-Tls-Hnd": 150,
+        "S-Tls-Rec": 150,
+        "W-Acc-400": 31,
+        "W-All-Evt": 530,
+        "W-All-Ids": 12,
+        "W-All-Mul1": 4,
+        "W-All-Mul2": 4,
+        "W-All-Mul3": 2,
+        "W-Aut-Ssh2": 6,
+        "W-Err-Fbd2": 24,
+        "W-Sys-Dov": 66
+      },
+      "unmatched_rows_inside_a_time_labeled_phase_by_detector": {
+        "AMiner": 136,
+        "Suricata": 653,
+        "Wazuh": 997
+      }
+    },
+    "wilson": {
+      "csv_time_labels_disagreeing_with_half_open_phase_windows": 0,
+      "event_labeled_distinct_time_host_ip_signature_keys": 3827,
+      "event_labeled_rows_by_detector": {
+        "AMiner": 7763,
+        "Suricata": 44,
+        "Wazuh": 426914
+      },
+      "event_labeled_rows_by_event_label": {
+        "attacker_change_user": 11,
+        "crack_passwords": 1,
+        "dirb": 428239,
+        "dnsteal": 8,
+        "escalated_sudo_command": 8,
+        "service_scan": 50,
+        "webshell_cmd": 3,
+        "wpscan": 6401
+      },
+      "event_labeled_rows_by_signature": {
+        "A-Acc-Chr2": 2486,
+        "A-Acc-Ent2": 3,
+        "A-Acc-Val1": 3183,
+        "A-Acc-Val2": 742,
+        "A-All-Evt": 1334,
+        "A-Aud-Com2": 2,
+        "A-Aud-Com4": 2,
+        "A-Aud-Com5": 1,
+        "A-Aud-Com6": 3,
+        "A-Dns-Frq": 4,
+        "A-Dns-Val1": 2,
+        "A-Mon-Avg": 1,
+        "S-Flw-Nmp": 27,
+        "S-Htt-Res": 1,
+        "S-Smt-Rep": 4,
+        "S-Smt-Wel": 4,
+        "S-Tls-Rec": 4,
+        "S-Tls-Ssl": 4,
+        "W-Acc-400": 395054,
+        "W-Acc-500": 11,
+        "W-Acc-Att": 184,
+        "W-Acc-Brt": 1,
+        "W-Acc-Cms": 9,
+        "W-Acc-Sus": 461,
+        "W-All-Mul3": 30547,
+        "W-Aut-Pam1": 6,
+        "W-Aut-Sud": 3,
+        "W-Aut-Uid": 1,
+        "W-Err-Fbd1": 84,
+        "W-Err-Fbd2": 553
+      },
+      "event_labeled_rows_by_time_phase_and_detector": {
+        "cracking": {
+          "AMiner": 3
+        },
+        "dirb": {
+          "AMiner": 4531,
+          "Wazuh": 423708
+        },
+        "privilege_escalation": {
+          "AMiner": 9,
+          "Wazuh": 10
+        },
+        "service_scans": {
+          "Suricata": 44,
+          "Wazuh": 6
+        },
+        "service_stop": {
+          "AMiner": 2
+        },
+        "webshell": {
+          "AMiner": 1
+        },
+        "wpscan": {
+          "AMiner": 3211,
+          "Wazuh": 3190
+        }
+      },
+      "event_labeled_rows_marked_outside_by_detector": {
+        "AMiner": 6
+      },
+      "main_phase_distinct_time_host_ip_signature_keys_by_detector": {
+        "AMiner": 799,
+        "Suricata": 18,
+        "Wazuh": 3004
+      },
+      "phase_windows": 10,
+      "rows_by_detector": {
+        "AMiner": 8943,
+        "Suricata": 65038,
+        "Wazuh": 560265
+      },
+      "unmatched_main_phase_rows_by_signature": {
+        "A-Acc-Clc": 3,
+        "A-Acc-Ent2": 1,
+        "A-Acc-Frq": 1,
+        "A-Acc-Val2": 24,
+        "A-All-Evt": 134,
+        "A-Dns-Clc2": 1,
+        "S-Flw-Apt": 7,
+        "S-Tls-Hnd": 380,
+        "S-Tls-Rec": 382,
+        "S-Tls-Typ": 2,
+        "W-Acc-400": 35,
+        "W-Acc-Cms": 1,
+        "W-All-Evt": 770,
+        "W-All-Ids": 18,
+        "W-All-Mul1": 17,
+        "W-All-Mul2": 10,
+        "W-All-Mul3": 1,
+        "W-Aut-Ssh2": 9,
+        "W-Err-Fbd2": 24,
+        "W-Sys-Cav": 8,
+        "W-Sys-Dov": 699
+      },
+      "unmatched_rows_inside_a_time_labeled_phase_by_detector": {
+        "AMiner": 169,
+        "Suricata": 1651,
+        "Wazuh": 3573
+      }
+    }
+  }
+}

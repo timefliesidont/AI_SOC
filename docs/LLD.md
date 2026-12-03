@@ -1,0 +1,120 @@
+# Low-level design — Incident evidence reconstruction
+
+2026-12-03 · Step 5 draft for review. The product, local architecture, and portable CPU fitting are accepted. Version `1` below names proposed contract versions. [PRD](PRD.md) · [HLD](HLD.md) · [D015](DECISIONS.md#d015--replay-and-artifact-contracts--proposed-2026-12-03)
+
+## Evidence snapshot and identity
+
+| Object | Proposed fields and semantics |
+|---|---|
+| Snapshot manifest v1 | `snapshot_id`, dataset/release ID, named input SHA-256 values, importer and observation-schema versions, verified member and per-scenario/detector row counts, and snapshot file hash. Derive the identity deterministically from the source digests and importer/projection versions. The generated file hash verifies the published local artifact. |
+| Source locator | Raw ZIP SHA-256, exact archive member name, and 1-based physical line in that member. Retain a hash of the exact raw line bytes, including any original terminator. Derive `record_id` by hashing the UTF-8 archive hash, member name, and decimal line number separated by newline characters. Reject archive member names with embedded newlines or ambiguous resolution. An upstream detector ID is optional provenance. |
+| Observed alert | `record_id`, `scenario_id`, `event_time_s` as integer Unix seconds from the normalized export, `detector` in `aminer`, `suricata`, `wazuh`, `signature`, literal rule description, reporting host/IP, and observed endpoint addresses if supported by the original fields. Represent unavailable fields as null. Retain the original raw timestamps in the source payload for inspection. |
+| Raw record | `record_id`, source locator, and byte-preserved raw JSONL line. Read payloads for selected records or inspection by stable ID. |
+| Offline judgment | `(case_id, record_id)`, state `relevant`, `unrelated`, or `unknown`, rubric version and local provenance. Published event and phase labels and reviewer notes live with research references. Absence of a judgment is `unknown`. |
+
+The offline importer scans the audited normalized export and the raw members in the authors' scenario-local order, checks the per-scenario counts and `(name, reporting IP, detector)` alignment, then binds each row to a raw locator. Multiple rows can share that projection. The pinned archive bytes and physical position preserve identity in those cases. Wazuh and Suricata are distinguished by the detector metadata even though their raw records share an archive member. A row-order mismatch, ambiguous member, malformed required field or duplicate locator blocks publishing the snapshot. Runtime relies on the verified snapshot manifest and opens the database read-only. Index observations on scenario, event time and a stable final sort key. Index raw payloads on `record_id`. Validation checks may read beyond a scoring window during preparation. [Audit and source-field checks](../experiments/2026-12-03-dataset-feasibility/README.md)
+
+## Case and comparison contracts
+
+| Object | Version 1 contract |
+|---|---|
+| Case preset | `case_id`, `snapshot_id`, `scenario_id`, `anchor_record_id`, `window_start_s`, `window_end_s`, `budget_k`, and `review_unit_policy_id`. The supplied anchor resolves within the same scenario and time interval `[window_start_s, window_end_s)`. `budget_k` is a positive integer within the configured bound. Case windows are defined by the replay protocol, independently of the labeled phase intervals. |
+| Run request | Case ID, method ID, condition, and required artifact ID for the learned method. Conditions are `all_archived` and `withhold_detector` with one named detector. The case store supplies bounds and budget. The browser exposes local registered cases, including curator-supplied anchors. |
+| Comparison request | Case ID, learned scorer ID, and one detector to withhold. Resolve the case once. Derive four requests covering both methods and both source conditions. Both learned runs use the same imported scorer. All four use the same anchor, budget, observation projection and review-unit policy. |
+| Run result | `schema_version`, `run_id`, resolved case and configuration, detector condition, method/scorer IDs, snapshot and feature schema IDs, candidate and selected counts, ordered selected entries, operational status, reason when applicable, and timing. Each entry carries `unit_id`, representative `record_id`, source locator, detector, observed timestamp and rank. Model score metadata is optional for display and required for reproducibility of scored outputs. Treat scores as within-method ordering signals. |
+| Comparison export | `schema_version`, `comparison_id`, resolved case, and the expected four keys by method and condition. Include validated run manifests/results and per-run status. A partial comparison may be saved for diagnosis. Formal scoring requires four compatible successful runs. Metrics and reference versions belong to the offline evaluation output. |
+
+Durable run IDs identify executions. Repeating the same configuration may create a new run ID. A separate configuration fingerprint captures what was replayed, excluding generated IDs and timings. Time sensitivity, record eligibility and budget selections use the frozen case preset in formal comparisons. Exact window and budget values belong to Step 6.
+
+## Replay and ranking interfaces
+
+| Interface | Input and output | Constraints |
+|---|---|---|
+| `EvidenceRepository` | Fetch the anchor by ID, stream observations in the case window, or resolve a raw payload by ID | Query the scenario and time bounds with bound parameters. Apply exclusion of a detector in the candidate query. Resolve `record_id` against the known snapshot. |
+| `ReviewUnitBuilder` | Permitted observations, anchor and policy → canonical units | Apply grouping after masking. Select representatives deterministically and retain membership in the unit mapping. Keep the anchor and its review unit out of the scored list. |
+| `FeatureBuilder` | Anchor and candidate units → ordered numeric features | Consume the observation projection only. Fit learned transforms offline. Use anchor-relative time. Treat scenario and record IDs as routing or provenance only. |
+| `Ranker` | Common candidate universe and scoring context → ordered units | Both methods rank the same eligible units. Missing entity fields remain unknown. Stable ID breaks ties after method-specific keys. |
+| `ReplayEngine.run` | Validated request → result containing ranked entries and provenance | Same entry point for browser and batch execution. Recover up to `k` units and persist a result atomically. Rendering sorts the selected subset chronologically while retaining original rank. |
+| `ComparisonRunner` | Comparison request → four keyed run outcomes | Validate matching conditions and artifact identities. Preserve valid siblings if one run fails. It never changes the request to make a failed case pass. |
+| `EvaluationScorer` | Completed comparison, fixed reference mapping, scenario split and rubric → metrics and denominators | Separate from replay. It computes visibility before method-specific selection and reads held-out references only at assessment. |
+
+### Proposed review-unit policies
+
+- `record-v1` treats each unique archived raw record as one review unit. The unit ID is the record ID. It is the simplest inspection policy.
+- `second-signature-v1` groups alerts sharing scenario, normalized event second, detector, reporting host/IP and signature. Derive an ID from the complete ordered key and policy version. A record with a missing grouping field falls back to its record ID. Use the lexicographically smallest surviving record ID as a representative and retain the source members and count in the mapping. The timeline cites the representative and exposes the represented records when inspected. A group is a review convenience and can contain multiple distinct observations.
+- Exclude the anchor's review unit under the active policy, including any surviving members of a matching group. Masking is applied before grouping, with the anchor resolved independently to identify the unit. The evaluator uses the same policy and anchor-unit exclusion. Step 6 selects the primary policy and how to handle conflicting or mixed member judgments. Recommend testing sensitivity to repeated alerts before drawing conclusions from raw-record counts.
+
+### Proposed ranking behavior
+
+1. Resolve the anchor, validate the case and scorer, then fetch eligible observations. The mask is applied before grouping, contextual counts or any candidate transformation. Withholding the anchor's detector still permits the anchor as supplied context.
+2. In the host-and-time baseline, prefer a verified match on reporting identity, then order by absolute time distance from the anchor and stable unit ID. Compare reporting IP when present for both records, otherwise compare known reporting hosts. A missing comparison is unknown and cannot create a match. The comparator ranks cross-host units in the common window.
+3. A candidate version 1 feature vector includes absolute anchor-relative time distance under a fixed log transform, an after-anchor indicator, reporting-identity match and availability, an exact observed endpoint overlap indicator and availability, and same-detector and same-signature indicators. The reporting sensor is distinct from the observed subject or endpoints. Evaluate removal of feature families and the proposed signature-only control in Step 6. The final feature list is an evaluation choice. Keep it versioned and identically generated by the local trainer preparation and replay path.
+4. The learned method initially uses regularized logistic regression, ordered by its positive-class decision score. A numeric score must be finite. Missing values use explicit availability flags and versioned encodings. Reference labels, label-derived windows, absolute replay dates, and case and source identifiers stay outside the feature vector. A bounded top-`k` selection can retain only the best units in memory when candidate groups are streamed in key order.
+5. Save rank order in the run artifact. Present the selected subset by `(event_time_s, evidence_rank, unit_id)` so timestamp ties are stable. A timeline entry cites its observed record and does not impute a removed event.
+
+```mermaid
+sequenceDiagram
+    participant B as Browser or batch
+    participant E as Replay engine
+    participant D as Evidence snapshot
+    participant R as Ranker
+    participant A as Result store
+    B->>E: Frozen case, method and detector condition
+    E->>D: Resolve anchor, query evidence with mask active
+    D-->>E: Anchor and allowed observations
+    E->>E: Build units and exclude the anchor unit
+    E->>R: Score common candidate units
+    R-->>E: Ordered units
+    E->>A: Persist bounded selection and manifest
+    E-->>B: Ranked selection and timeline metadata
+```
+
+## Local browser and export interface
+
+| Proposed route | Behavior |
+|---|---|
+| `GET /` | Show the local case catalog, method/condition controls and selected-case context. The browser passes stable identifiers rather than file paths. |
+| `POST /api/v1/replays` | Run one registered case/method/condition and return its saved result. Validate all request fields and the expected scorer. |
+| `POST /api/v1/comparisons` | Execute the four-run comparison from one resolved case and return the saved comparison ID and per-run outcomes. |
+| `GET /api/v1/runs/{run_id}/records/{record_id}` | Return the cited raw record and provenance when the record belongs to that run's selected units or is its supplied anchor. Preserve detector visibility on inspection, including secondary group members. Treat archived text as inert. |
+| `GET /api/v1/comparisons/{comparison_id}/export` | Download the saved comparison as versioned JSON, including run status and available results. |
+
+Only loopback requests belong to the intended runtime. Use same-origin requests and validate the request origin for replay actions. Resolve paths from trusted local stores using known IDs. Present the source as text, with HTML escaping and no active links derived from log content. Persist results via staged writes and atomic rename on the same filesystem. Write the comparison after all expected run statuses are known. An orphan staging file or incomplete comparison does not qualify as a successful benchmark result.
+
+| Fault or condition | Outcome |
+|---|---|
+| Unknown case, invalid request, invalid time range, or unsupported detector | Reject with a stable validation error and a user-readable message. Unknown IDs on lookup receive a not-found response. |
+| Snapshot missing/corrupt, incompatible model or missing source locator | Mark the affected run failed with a diagnostic code. Treat it as ineligible for formal scoring. Keep any successful sibling results for inspection. |
+| Valid run returns fewer than `k` units | Report success with the actual count and `empty` or `underfilled` evidence status. An `empty` result retains the supplied anchor and source condition in the view. |
+| All requested slots filled | Report success with `filled` evidence status. Treat the selected evidence as the observed result for that method and case. |
+| Invalid origin, out-of-run record ID, or unsafe artifact payload | Reject access or artifact loading before rendering or scoring. An unapproved record does not become accessible through URL manipulation. |
+
+## Portable CPU training and model handoff
+
+1. **Build one fold bundle locally.** The versioned bundle manifest lists snapshot, feature-schema and policy IDs, opaque fold and group tokens, fit parameters and seed, data-file SHA-256 values, class counts, row counts and expected array dimensions. The feature file contains only the ordered numeric feature columns, binary labels, and opaque row/group tokens that are excluded from the fit matrix. Use numeric CSV plus a JSON manifest as the initial interoperable contract. Stream feature extraction and write one fold at a time. Build train and optional inner-validation inputs exclusively from outer-training scenarios. The local mapping from opaque tokens to cases and source records stays with the local data. Retain `unknown` judgments locally and admit only reviewed or verified labels under the Step 6 rule.
+2. **Fit with one portable trainer.** Use identical fitting logic and pinned dependencies on a local or cloud CPU. Verify schema, hashes, row counts, labels, group disjointness when inner validation is used, and finite feature values. Read only the fold inputs required for fitting. Fit any scaling or other fitted transformations on its training part, and record peak process memory and time. A fold with inadequate verified class coverage fails explicitly rather than inventing labels. Cloud compute is used through a manual, provider-neutral artifact handoff after the compute environment and transfer are chosen.
+3. **Return a numeric artifact.** Scorer JSON v1 includes `artifact_id`, bundle and split fingerprints, snapshot/feature/policy versions, ordered feature names, coefficient vector, intercept, label convention, versioned allowed transform parameters, trainer/config revision, seed and fit-environment metadata. Define its ID as the digest of the immutable artifact payload under the documented serialization. Store the run manifest next to it. Accept only allowed numeric transform types and finite numeric parameters. The importer never executes code from a model artifact.
+4. **Verify before replay.** Check the expected fold, input hash, feature names and their exact order, transform dimensions and valid scale values, and class orientation. Validate imported scores against a fixed non-held-out numeric fixture and the training library's expected scores within a documented absolute and relative tolerance. Require ordering parity on fixtures with score gaps larger than the tolerance and verify deterministic stable ties separately. Use the validated artifact for both detector conditions. Raw alerts, source locators, held-out labels, scoring and browser inference stay local.
+
+## Evaluation boundary
+
+The run manifest and snapshot provide the anchor, window, visibility condition, exact selected units, and observed source membership. For each paired comparison, the scorer builds one full reference `R` under the agreed review-unit policy. It derives `O` from the members with observable records after the mask and before method-specific selection, and computes hits `H` from the reviewed top-`k`. Save counts, denominators and reason codes alongside `|O|/|R|`, `|H|/|O|`, and `|H|/|R|`. An empty `R` makes all three rates undefined. An empty `O` with a positive `R` gives zero visibility and zero full-reference recovery, with survivor recovery undefined. No hit can be counted from a withheld record. Unknown and disputed judgments remain separate from verified unrelated selections. Aggregate by held-out scenario and report coupled runs as paired. Exact split allocation, reference rules and budget sweep remain Step 6 decisions. [Evaluation plan handoff](EVALUATION.md)
+
+## Verification plan
+
+| Test focus | Planned expected result | PRD check |
+|---|---|---|
+| Corpus identity and join | Expected hashes, counts and ordering checks pass. Two raw records with the same normalized timestamp and signature still have different source IDs. A lookup returns exact source bytes. | AC-01, AC-03 |
+| Case and replay validation | Resolve one known case, reject mismatched or corrupt artifacts, and distinguish a missing required input from an empty valid window. | AC-01, AC-05 |
+| Mask isolation | Masked detector rows never reach candidates, group membership or computed context. A withheld-detector anchor survives only as supplied context. Both methods receive matching permitted candidates. | AC-02, AC-04 |
+| Ranking, budget and display | Hand-check a baseline ordering, control for missing reporting identity, test tie behavior, exclude the anchor unit, and verify chronological display retains original rank. | AC-02, AC-03 |
+| Source inspection | Test links for a selected unit and its allowed members, and deny access to unrelated or withheld record IDs. Render hostile-looking log text inertly. | AC-03, AC-04 |
+| Fold and feature isolation | Assert disjoint outer and inner group policies. Alter offline judgments and confirm identical replay features and results for a fixed scorer. Adding held-out labels to the local research store does not change the fit bundle. | AC-04, AC-06 |
+| Portable scorer parity | Validate a fixed non-held-out fixture, reject bad hashes, swapped fields, invalid numeric values, wrong folds and unsupported transforms. Check that fixture rank ordering matches the trainer. | AC-06 |
+| Comparison and scoring | Complete a four-run fixture and recompute visibility, survivor recovery and full-reference recovery. Test zero denominators, unknown labels and a failed sibling export. | AC-04, AC-05, AC-06 |
+
+Unit tests can use explicitly synthetic fixture records. At implementation time, also smoke-test one audited AIT case end to end for real source resolution and repeat a paired run using the same artifact. No product tests or training runs were executed in Step 5.
+
+## Review and Step 6 handoff
+
+For Step 6, carry forward two invariants. Use the same review-unit policy and fold-specific scorer across paired conditions, and keep benchmark judgments outside replay. Freeze the policy, case anchor/window rules, grouped split, review budgets, adjudication sample and rubric, model settings, statistical reporting, and numeric compatibility tolerance in Step 6. The LLD proposes regularized logistic regression and versioned numeric artifacts. The approved cloud option leaves provider selection and any actual transfer for the implementation phase.
