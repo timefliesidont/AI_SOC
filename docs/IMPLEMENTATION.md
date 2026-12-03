@@ -1,6 +1,6 @@
 # Implementation plan — Incident evidence reconstruction
 
-2026-12-04 · D021 is approved. Step 8 verified M0 and is at the milestone review boundary. The first real baseline CLI replay is scheduled for M2, after M1 publishes a verified local snapshot. [Decisions](DECISIONS.md) · [Roadmap](ROADMAP.md) · [M0 evidence](../experiments/2026-12-04-m0-environment-contracts/README.md)
+2026-12-04 · D021 is approved. Step 8 verified M0 and M1. The user authorized continued execution from M2 with per-milestone verification, documentation and local commits. [Decisions](DECISIONS.md) · [Roadmap](ROADMAP.md) · [M1 evidence](../experiments/2026-12-04-m1-ait-snapshot/README.md)
 
 ## 1. Scope and completion
 
@@ -73,7 +73,7 @@ M0 resolved the planned pins without changes. The base runtime and optional grou
 
 | Boundary | Entrypoint and data | Integrity and responsibility |
 |---|---|---|
-| AIT importer → snapshot | `build_snapshot(input_dir, data_manifest) -> snapshot_manifest`. Immutable `evidence.sqlite` holds narrow observations and keyed raw bytes. A separate `references.sqlite` holds normalized source labels and phase windows. | Verify input digests, scenario-local physical order, counts, detector mapping and source identity. Preserve normalized seconds and original source bytes. Commit to staging and publish atomically. No reference label columns in the observation interface. |
+| AIT importer → snapshot | `build_snapshot(input_dir, spec, snapshot_dir) -> snapshot_manifest`. Immutable `evidence.sqlite` holds narrow observations and keyed raw bytes. A separate `references.sqlite` holds normalized source labels and phase windows. | Verify input digests, scenario-local physical order, counts, detector mapping and source identity. Preserve normalized seconds and original source bytes. Commit both stores in staging and publish the directory atomically with its manifest. The observation interface exposes observation fields and record IDs. |
 | Repository → replay | `get_anchor(record_id)`, `iter_observations(scenario, bounds, visible_detectors)`, `read_raw(record_id)`. | Select through a parameterized scenario/time query with the detector filter applied. Preserve anchor fetch separately. Use records exclusively from the verified snapshot. |
 | Review units → ranking | `build_units(allowed_records, anchor, policy)`, `features(anchor, representative)`, `rank(units, ranker, limit)`. | One underlying unit stream per condition and policy. Exclude the anchor's active unit. Preserve canonical membership, stable representative and the candidate membership digest. Keep method-specific scoring and stable ties separate from eligibility. |
 | Replay → browser or batch | `ReplayEngine.run(resolved_request) -> RunResultV1`, `ComparisonRunner.run(request) -> ComparisonV1`. | Persist rank order and selected member locators, and render from that selection by timestamp. Save the four browser cells and each status, with a retryable failed-run diagnosis. The benchmark can reuse the corresponding full-source result across masks. |
@@ -95,7 +95,7 @@ M0 resolved the planned pins without changes. The base runtime and optional grou
 
 Estimated focused effort assumes one developer, the current AIT archives, and the approved scope. Estimates exclude long-running jobs and reviewer scheduling. Start integration from fixtures, then verify one real archive case before running the complete benchmark.
 
-**Execution status.** M0 passed on 2026-12-04. The package, lock, CLI shell, identity contracts, schemas and golden fixtures are implemented. The experiment record holds commands, observed results and verification limits. M1 awaits review. [M0 record](../experiments/2026-12-04-m0-environment-contracts/README.md)
+**Execution status.** M0 passed and was committed as `51b4016` on 2026-12-04. M1 passed on the same date. Its snapshot includes 2,655,821 observations, with 16 of 16 preflight anchors verified against the original ZIP. M2 awaits review. [M0 record](../experiments/2026-12-04-m0-environment-contracts/README.md) · [M1 record](../experiments/2026-12-04-m1-ait-snapshot/README.md)
 
 | Milestone | Depends on | Output and acceptance | Effort / complexity |
 |---|---|---|---|
@@ -132,7 +132,7 @@ These are Step 8 command contracts. Implement and verify them in milestone order
 |---|---|---|
 | Environment | `uv lock`, `uv lock --check`, `uv sync --locked --group train --group report`, `uv run --locked python -m ai_soc --help` | Verified lock, app imports and CLI help. Lock creation is a bootstrap action at M0. |
 | Fixtures | `uv run --locked pytest -q -m 'not ait'` | Synthetic unit and integration test results, no archive downloads. |
-| Data | `python -m ai_soc data verify --input-dir data/raw --manifest configs/ait_ads_v1.json`, then `data build` with the same inputs and snapshot/reference destinations | Checked archive and snapshot manifests and read-only corpus artifacts. |
+| Data | `python -m ai_soc data verify --input-dir data/raw --manifest configs/ait_ads_v1.json`, then `data build` with the same inputs and `--snapshot-dir data/snapshots/ait-ads-v1` | Checked archive and snapshot manifests and two read-only corpus artifacts. [M1 runbook](../experiments/2026-12-04-m1-ait-snapshot/README.md) |
 | Cases and review | `python -m ai_soc cases prepare`, `review prepare --stage pre-fit`, `review import --stage pre-fit`, `folds check`. If negative support fails, `review prepare --stage pre-fit-reserve`, `review import --stage pre-fit-reserve`, then `folds check` again. | Registered cases, versioned positive reference, local blinded packets, adjudications and pre-fit coverage manifest. |
 | Baseline | `python -m ai_soc replay --case <case-id> --method host_time --condition all_archived` (repeat with `--condition withhold_detector --detector aminer`) | Ranked run artifact and timeline metadata for the same registered case. |
 | Train and import | `python -m ai_soc folds prepare --fold <fold-id> --partition <fit-id> --policy <policy> --model <variant>`, `fit --bundle <path> --c <value>`, `model import --bundle <path> --artifact <path>`, `model validate --fold <fold-id> --scorer <id>`, `model select --fold <fold-id> --policy <policy> --model <variant>` | Local fit bundles, numeric candidate artifacts, matching inner validation manifests, selected parameters, outer refit and validated scorer catalog. `model validate` resolves the inner validation scenario from the scorer's partition. `model select` reads only that fold and variant's inner outcomes. |
@@ -166,7 +166,7 @@ For each completed milestone update the worklog with date, objective, files, exa
 
 ## 7. Step 8 review gates
 
-- **Milestone review.** D021 was approved on 2026-12-04. Each milestone ends at the user's review. The next implementation milestone is M1, pending review of M0.
+- **Milestone review.** D021 was approved on 2026-12-04. The user reviewed M1 and approved uninterrupted execution from M2. Run the prescribed checks, record outcomes and commit each passing milestone. Scientific review and authorization gates continue to apply.
 - **Reviewer arrangement.** A second reviewer is useful for the independent subset. If unavailable, use the accepted single-reviewer repeat procedure and allow the prescribed interval. Confirm preferred reviewer logistics before M3 or proceed with that fallback.
 - **Compute.** Start with the local CPU for the pilot. If it cannot run the locked fitting tasks within the available machine resources, bring the measured bottleneck and a provider-neutral transfer proposal for approval under D014. Scheduling paid compute or transferring fold bundles remains a separate choice.
 - **Protocol contingencies.** Revisit evaluation only if material input integrity, label coverage, or provenance gates fail. The approved pre-fit reserve and reporting fallback already cover the planned paths. A different training design, data source, or study claim needs a new recorded decision.

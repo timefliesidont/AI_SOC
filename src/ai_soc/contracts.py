@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass
+from pathlib import Path
 
 SCHEMA_VERSION = 1
 RECORD_POLICY = "record-v1"
@@ -20,6 +21,11 @@ def canonical_json(value: object) -> bytes:
 
 def fingerprint(value: object) -> str:
     return hashlib.sha256(canonical_json(value)).hexdigest()
+
+
+def file_sha256(path: Path) -> str:
+    with path.open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()
 
 
 def _check_sha256(value: str, field: str) -> None:

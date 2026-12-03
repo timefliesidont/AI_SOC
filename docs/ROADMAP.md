@@ -1,6 +1,6 @@
 # Planning roadmap
 
-Steps 1–7 are approved, including the portable CPU fitting boundary, bounded negative-review reserve and baseline-first implementation plan. Step 8 is at the M0 review boundary.
+Steps 1–7 are approved, including the portable CPU fitting boundary, bounded negative-review reserve and baseline-first implementation plan. Step 8 is at the M1 review boundary.
 
 The agreed project studies incident evidence reconstruction with incomplete telemetry on AIT-ADS v1. Given an analyst-selected alert, compare learned evidence ranking with a host-and-time baseline at a fixed review budget, with all detector outputs available and with one withheld. See [D008 and D009](DECISIONS.md#d008--incident-evidence-reconstruction-with-incomplete-telemetry--accepted-2026-12-03) for scope and data. Alert triage is a proposed follow-on in D010.
 
@@ -11,5 +11,5 @@ The agreed project studies incident evidence reconstruction with incomplete tele
 5. Low-level design: the [LLD](LLD.md) specifies evidence identities, replay and browser interfaces, ranking, training artifact contracts, failure modes and planned tests. [D015](DECISIONS.md#d015--replay-and-artifact-contracts--accepted-2026-12-04) records approval.
 6. Evaluation design: the [approved protocol](EVALUATION.md) specifies the case/reference rules, nested scenario folds, masks, metrics, experiments and acceptance gates. The [read-only preflight](../experiments/2026-12-04-implementation-preflight/README.md) confirmed 16 raw anchors and informed the approved bounded reserve. Formal admissible class coverage and reference freeze are execution milestones.
 7. Implementation planning: the [implementation plan](IMPLEMENTATION.md) specifies the repository structure, milestone dependencies, command contracts, tests, effort and fallbacks. [D021](DECISIONS.md#d021--ordered-implementation-and-validation--accepted-2026-12-04) records approval.
-8. Implementation and evaluation: M0 verified the environment and version 1 identities. Review the [M0 evidence](../experiments/2026-12-04-m0-environment-contracts/README.md) before M1 begins. Execute the remaining milestones sequentially with review after each.
+8. Implementation and evaluation: M0 established the environment and version 1 identities in commit `51b4016`. M1 published the pinned snapshot and verified the existing preflight locators against the original archive. Review the [M1 evidence](../experiments/2026-12-04-m1-ait-snapshot/README.md) before M2 baseline replay.
 9. Academic deliverables: synthesize verified findings into report and presentation, including methodology, architecture, results, limitations, references and future work.

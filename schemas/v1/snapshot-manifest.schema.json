@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Published AIT snapshot manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "dataset_release_id", "input_sha256", "importer_version",
+    "observation_schema_version", "snapshot_id", "files", "rows_by_scenario_detector",
+    "raw_rows_by_member", "phase_windows_by_scenario"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "dataset_release_id": {"type": "string", "minLength": 1},
+    "input_sha256": {
+      "type": "object",
+      "required": ["ait_ads.zip", "alerts_csv.zip", "labels.csv"],
+      "maxProperties": 3,
+      "additionalProperties": {"$ref": "#/$defs/sha256"}
+    },
+    "importer_version": {"type": "integer", "minimum": 1},
+    "observation_schema_version": {"type": "integer", "minimum": 1},
+    "snapshot_id": {"$ref": "#/$defs/sha256"},
+    "files": {
+      "type": "object",
+      "required": ["evidence.sqlite", "references.sqlite"],
+      "maxProperties": 2,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["sha256", "size_bytes"],
+        "additionalProperties": false,
+        "properties": {
+          "sha256": {"$ref": "#/$defs/sha256"},
+          "size_bytes": {"type": "integer", "minimum": 1}
+        }
+      }
+    },
+    "rows_by_scenario_detector": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["aminer", "suricata", "wazuh"],
+        "maxProperties": 3,
+        "additionalProperties": {"$ref": "#/$defs/count"}
+      }
+    },
+    "raw_rows_by_member": {"$ref": "#/$defs/counts"},
+    "phase_windows_by_scenario": {"$ref": "#/$defs/counts"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "maxLength": 64, "pattern": "^[0-9a-f]{64}$"},
+    "count": {"type": "integer", "minimum": 0},
+    "counts": {"type": "object", "additionalProperties": {"$ref": "#/$defs/count"}}
+  }
+}

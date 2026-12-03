@@ -4,7 +4,7 @@ This semester research project studies incident evidence reconstruction under in
 
 ## Project status
 
-Step 8 is underway under approved decision D021. M0 verified the local Python environment and identity contracts. M1, pinned data and source resolution, awaits milestone review. [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Worklog](docs/WORKLOG.md)
+Step 8 is underway under approved decision D021. M0 established the locked environment and M1 verified the local AIT-ADS snapshot and source resolution. M2, the first real baseline CLI replay, awaits milestone review. [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Worklog](docs/WORKLOG.md)
 
 ## Verify the current milestone
 
@@ -16,7 +16,7 @@ uv run --locked python -m ai_soc --help
 uv run --locked pytest -q -m 'not ait'
 ```
 
-The M0 runbook includes base, training and reporting dependency checks, the Linux wheel check, and expected output. [M0 verification](experiments/2026-12-04-m0-environment-contracts/README.md)
+For commands to build the snapshot or verify the existing stores against the original ZIP, see the M1 runbook. The M0 runbook includes base, training and reporting dependency checks and the Linux wheel check. [M1 snapshot verification](experiments/2026-12-04-m1-ait-snapshot/README.md) · [M0 environment verification](experiments/2026-12-04-m0-environment-contracts/README.md)
 
 ## Research and reproduction
 

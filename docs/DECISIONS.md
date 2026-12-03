@@ -186,3 +186,5 @@ For subsequent decisions record date, alternatives, evidence, trade-offs, conseq
 **Consequences.** The milestone plan sets module boundaries, artifact and command paths, tests, effort and fallbacks. Verify version resolution in M0 and performance at the relevant execution gates. Start local and choose optional cloud fitting only if a measured bottleneck warrants it.
 
 **Acceptance.** The user explicitly approved D021 on 2026-12-04. Implement and verify one milestone at a time, starting with M0, and stop at each milestone boundary for user review.
+
+**Execution update, 2026-12-04.** The user reviewed M1 and authorized automatic continuation from M2 onward. Keep the approved milestone dependencies and scientific gates. Fix recoverable failures, update the relevant project records, and create a local Git commit after each milestone passes. The review checkpoint for each passing engineering milestone is now its recorded verification and commit. Reviewer independence, adjudication and fit eligibility remain governed by D017–D020 and the evaluation protocol.

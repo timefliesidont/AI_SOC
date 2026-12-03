@@ -1,0 +1,37 @@
+$ python -m ai_soc data verify --input-dir <pinned input dir> --manifest configs/ait_ads_v1.json
+{
+  "dataset_release_id": "ait-ads-v1",
+  "importer_version": 1,
+  "input_sha256": {
+    "ait_ads.zip": "9f0595c4ebe56ac9223763881f55369dd4f249a8108064e4ae108eb3309aeeb9",
+    "alerts_csv.zip": "2bf1a81527a3fe15d92079a7834c9d77c5305546e15569657d2097d6294825c3",
+    "labels.csv": "633e09b42772eabbbe5b48598220860eead60b7352efb01973fc45a5034290c0"
+  },
+  "observation_schema_version": 1,
+  "phase_window_count": 79,
+  "scenario_count": 8,
+  "schema_version": 1,
+  "snapshot_id": "6c8b8c110c98669d33a29518647fa31473d6eb81dec6ed079d97cfeb021ea626"
+}
+
+$ /usr/bin/time -lp python -m ai_soc data build --input-dir <pinned input dir> --manifest configs/ait_ads_v1.json --snapshot-dir data/snapshots/ait-ads-v1
+CLI stdout is in snapshot-manifest.json and matched the published manifest. Extended timing wrapper exit: 1.
+real 1219.83
+user 77.28
+sys 326.71
+time: sysctl kern.clockrate: Operation not permitted
+
+$ python -m ai_soc data verify --input-dir <missing fixture dir> --manifest configs/ait_ads_v1.json
+Data operation failed: [Errno 2] No such file or directory: '<missing fixture dir>/ait_ads.zip'
+Exit 1
+
+$ pytest -q -m "not ait"
+...................................                                      [100%]
+35 passed, 2 deselected in 0.22s
+
+$ pytest -q -s -m ait
+Verified 2,655,821 observations, raw records and label rows, plus 79 phase windows
+Both endpoint fields present in 306,635 Suricata observations
+.16 anchors matched original archive bytes, locator metadata and raw seconds
+.
+2 passed, 35 deselected in 33.42s

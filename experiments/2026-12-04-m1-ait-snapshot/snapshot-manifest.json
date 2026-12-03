@@ -1,0 +1,92 @@
+{
+  "dataset_release_id": "ait-ads-v1",
+  "files": {
+    "evidence.sqlite": {
+      "sha256": "845b947e841ed0e8ee87b4376ab42491f256d9e5e507524743c4762b30339b1a",
+      "size_bytes": 5395677184
+    },
+    "references.sqlite": {
+      "sha256": "f88a32b7eff936dc93a64629bf67eeabbfeb4f3597538a45be9682b7d5a0df80",
+      "size_bytes": 453005312
+    }
+  },
+  "importer_version": 1,
+  "input_sha256": {
+    "ait_ads.zip": "9f0595c4ebe56ac9223763881f55369dd4f249a8108064e4ae108eb3309aeeb9",
+    "alerts_csv.zip": "2bf1a81527a3fe15d92079a7834c9d77c5305546e15569657d2097d6294825c3",
+    "labels.csv": "633e09b42772eabbbe5b48598220860eead60b7352efb01973fc45a5034290c0"
+  },
+  "observation_schema_version": 1,
+  "phase_windows_by_scenario": {
+    "fox": 10,
+    "harrison": 10,
+    "russellmitchell": 10,
+    "santos": 10,
+    "shaw": 10,
+    "wardbeck": 10,
+    "wheeler": 9,
+    "wilson": 10
+  },
+  "raw_rows_by_member": {
+    "fox_aminer.json": 10581,
+    "fox_wazuh.json": 462523,
+    "harrison_aminer.json": 10194,
+    "harrison_wazuh.json": 583754,
+    "russellmitchell_aminer.json": 4056,
+    "russellmitchell_wazuh.json": 41488,
+    "santos_aminer.json": 4266,
+    "santos_wazuh.json": 126513,
+    "shaw_aminer.json": 2243,
+    "shaw_wazuh.json": 68539,
+    "wardbeck_aminer.json": 3053,
+    "wardbeck_wazuh.json": 88204,
+    "wheeler_aminer.json": 12222,
+    "wheeler_wazuh.json": 603939,
+    "wilson_aminer.json": 8943,
+    "wilson_wazuh.json": 625303
+  },
+  "rows_by_scenario_detector": {
+    "fox": {
+      "aminer": 10581,
+      "suricata": 11084,
+      "wazuh": 451439
+    },
+    "harrison": {
+      "aminer": 10194,
+      "suricata": 67384,
+      "wazuh": 516370
+    },
+    "russellmitchell": {
+      "aminer": 4056,
+      "suricata": 9186,
+      "wazuh": 32302
+    },
+    "santos": {
+      "aminer": 4266,
+      "suricata": 44112,
+      "wazuh": 82401
+    },
+    "shaw": {
+      "aminer": 2243,
+      "suricata": 16692,
+      "wazuh": 51847
+    },
+    "wardbeck": {
+      "aminer": 3053,
+      "suricata": 24510,
+      "wazuh": 63694
+    },
+    "wheeler": {
+      "aminer": 12222,
+      "suricata": 68629,
+      "wazuh": 535310
+    },
+    "wilson": {
+      "aminer": 8943,
+      "suricata": 65038,
+      "wazuh": 560265
+    }
+  },
+  "schema_version": 1,
+  "snapshot_id": "6c8b8c110c98669d33a29518647fa31473d6eb81dec6ed079d97cfeb021ea626"
+}
