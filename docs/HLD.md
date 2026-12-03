@@ -105,7 +105,9 @@ The cloud option supplies temporary fitting compute. The replay service, evidenc
 
 ## Open details for the next phases
 
-The Step 5 draft specifies schemas, stable identifiers, source lookup, browser requests and results, the portable training bundle and scorer artifact, mask and ranking interfaces, failure handling, and the verification plan. Case windows, anchor sampling, the primary review unit, the labeling rubric, budgets, metrics and grouped splits are Step 6 decisions. A representative dense case can establish whether the proposed local storage and synchronous replay are adequate. [LLD](LLD.md) · [PRD acceptance criteria](PRD.md#product-acceptance-criteria)
+Steps 5 and 6 approve the replay contracts, portable artifact formats, cases, reference rubric, nested scenario folds and detector conditions. The case provenance and initial review support are documented. Each optional cloud fit receives only the relevant training partition, and inner validation stays local. The offline runner can reuse one full-source result per method and case across the three paired detector comparisons. Step 7 schedules a baseline-first slice and dense-case measurements before the complete evaluation. [LLD](LLD.md) · [Evaluation protocol](EVALUATION.md) · [Implementation plan](IMPLEMENTATION.md)
+
+Step 8 M0 verified the package boundaries through separate base, training and reporting dependency groups. The version 1 identity code is shared by the planned importer, replay and assessment components. The diagrams describe the target architecture. Snapshot construction starts in M1. [M0 environment and contract checks](../experiments/2026-12-04-m0-environment-contracts/README.md)
 
 | PRD checks | Boundary to verify in Step 5 |
 |---|---|

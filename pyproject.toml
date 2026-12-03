@@ -1,0 +1,26 @@
+[project]
+name = "ai-soc"
+version = "0.1.0"
+description = "Local research prototype for replaying archived incident evidence"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = ["Flask==3.1.3"]
+
+[build-system]
+requires = ["hatchling==1.29.0"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest==9.0.2"]
+train = ["scikit-learn==1.8.0", "numpy>=1.24.1,<3"]
+report = ["matplotlib==3.10.8"]
+
+[tool.uv]
+environments = [
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["ait: requires pinned AIT-ADS inputs or a verified local snapshot"]

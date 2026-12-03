@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Snapshot identity input v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "dataset_release_id", "input_sha256", "importer_version", "observation_schema_version"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "dataset_release_id": {"type": "string", "minLength": 1},
+    "input_sha256": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"minLength": 1},
+      "additionalProperties": {"type": "string", "maxLength": 64, "pattern": "^[0-9a-f]{64}$"}
+    },
+    "importer_version": {"type": "integer", "minimum": 1},
+    "observation_schema_version": {"type": "integer", "minimum": 1}
+  }
+}

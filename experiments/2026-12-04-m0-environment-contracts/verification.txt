@@ -1,0 +1,150 @@
+M0 package setup transcript. Local repository and scratch paths abbreviated.
++<scratch>/sync-lock.sh:2> export UV_CACHE_DIR=<scratch>/uv-cache
++<scratch>/sync-lock.sh:3> export UV_SYSTEM_CERTS=true
++<scratch>/sync-lock.sh:4> export UV_HTTP_TIMEOUT=30
++<scratch>/sync-lock.sh:5> uv=<scratch>/uv-bootstrap/bin/uv
++<scratch>/sync-lock.sh:6> <scratch>/uv-bootstrap/bin/uv lock
+Using CPython 3.12.4 interpreter at: /Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12
+Resolved 28 packages in 1.05s
++<scratch>/sync-lock.sh:7> <scratch>/uv-bootstrap/bin/uv lock --check
+Using CPython 3.12.4 interpreter at: /Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12
+Resolved 28 packages in 12ms
++<scratch>/sync-lock.sh:8> <scratch>/uv-bootstrap/bin/uv sync --locked --no-default-groups
+Using CPython 3.12.4 interpreter at: /Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12
+Creating virtual environment at: .venv
+Resolved 28 packages in 3ms
+   Building ai-soc @ file://<repository>
+      Built ai-soc @ file://<repository>
+Prepared 8 packages in 1.11s
+Installed 8 packages in 6ms
+ + ai-soc==0.1.0 (from file://<repository>)
+ + blinker==1.9.0
+ + click==8.5.1
+ + flask==3.1.3
+ + itsdangerous==2.2.0
+ + jinja2==3.1.6
+ + markupsafe==3.0.4
+ + werkzeug==3.1.9
++<scratch>/sync-lock.sh:9> <scratch>/uv-bootstrap/bin/uv pip check
+Checked 8 packages in 49ms
+All installed packages are compatible
++<scratch>/sync-lock.sh:10> <scratch>/uv-bootstrap/bin/uv run --locked --no-default-groups --no-sync python -m ai_soc --help
+usage: python -m ai_soc [-h] [--version]
+
+Local AIT-ADS evidence replay research prototype.
+
+options:
+  -h, --help  show this help message and exit
+  --version   show program's version number and exit
++<scratch>/sync-lock.sh:11> <scratch>/uv-bootstrap/bin/uv sync --locked --group train --group report
+Resolved 28 packages in 3ms
+Downloading pygments (1.2MiB)
+Downloading pillow (4.6MiB)
+Downloading scipy (19.5MiB)
+Downloading numpy (5.3MiB)
+Downloading fonttools (3.6MiB)
+Downloading matplotlib (7.8MiB)
+Downloading scikit-learn (7.7MiB)
+ Downloaded pygments
+ Downloaded fonttools
+ Downloaded pillow
+ Downloaded numpy
+ Downloaded scikit-learn
+ Downloaded matplotlib
+ Downloaded scipy
+Prepared 18 packages in 15.87s
+Installed 20 packages in 118ms
+ + cloudpickle==3.1.3
+ + contourpy==1.4.0
+ + cycler==0.12.1
+ + fonttools==4.69.1
+ + iniconfig==2.3.1
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + matplotlib==3.10.8
+ + numpy==2.5.5
+ + packaging==26.4
+ + pillow==13.0.0
+ + pluggy==1.7.0
+ + pygments==2.21.0
+ + pyparsing==3.3.3
+ + pytest==9.0.2
+ + python-dateutil==4.0.0
+ + scikit-learn==1.8.0
+ + scipy==1.18.1
+ + threadpoolctl==3.8.0
+ + tzdata==2026.6
++<scratch>/sync-lock.sh:12> <scratch>/uv-bootstrap/bin/uv pip check
+Checked 28 packages in 1ms
+All installed packages are compatible
++<scratch>/sync-lock.sh:13> UV_PROJECT_ENVIRONMENT=<scratch>/linux-x86_64-venv <scratch>/uv-bootstrap/bin/uv sync --locked --group train --group report --python-platform x86_64-manylinux_2_28 --no-build --no-install-project
+Using CPython 3.12.4 interpreter at: /Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12
+Creating virtual environment at: <scratch>/linux-x86_64-venv
+Resolved 28 packages in 2ms
+Downloading fonttools (6.4MiB)
+Downloading scipy (33.7MiB)
+Downloading numpy (15.0MiB)
+Downloading pillow (6.8MiB)
+Downloading matplotlib (8.3MiB)
+Downloading scikit-learn (8.5MiB)
+Downloading kiwisolver (1.4MiB)
+ Downloaded kiwisolver
+ Downloaded fonttools
+ Downloaded pillow
+ Downloaded matplotlib
+ Downloaded scikit-learn
+ Downloaded numpy
+ Downloaded scipy
+Prepared 9 packages in 50.22s
+Installed 27 packages in 119ms
+ + blinker==1.9.0
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + contourpy==1.4.0
+ + cycler==0.12.1
+ + flask==3.1.3
+ + fonttools==4.69.1
+ + iniconfig==2.3.1
+ + itsdangerous==2.2.0
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + markupsafe==3.0.4
+ + matplotlib==3.10.8
+ + numpy==2.5.5
+ + packaging==26.4
+ + pillow==13.0.0
+ + pluggy==1.7.0
+ + pygments==2.21.0
+ + pyparsing==3.3.3
+ + pytest==9.0.2
+ + python-dateutil==4.0.0
+ + scikit-learn==1.8.0
+ + scipy==1.18.1
+ + threadpoolctl==3.8.0
+ + tzdata==2026.6
+ + werkzeug==3.1.9
+
+$ uv --version
+uv 0.13.12 (093e301bd 2026-12-01 aarch64-apple-darwin)
+
+$ uv --offline run --locked pytest -q -m "not ait"
+..........................                                               [100%]
+26 passed in 0.03s
+
+$ uv --offline run --locked --no-sync python -m ai_soc --version
+ai-soc 0.1.0
+
+$ python -m ai_soc --unknown
+usage: python -m ai_soc [-h] [--version]
+python -m ai_soc: error: unrecognized arguments: --unknown
+
+Selected Linux wheel tags as read from the installed WHEEL metadata.
+scipy-1.18.1.dist-info/WHEEL:Tag: cp312-cp312-manylinux_2_27_x86_64
+scipy-1.18.1.dist-info/WHEEL:Tag: cp312-cp312-manylinux_2_28_x86_64
+matplotlib-3.10.8.dist-info/WHEEL:Tag: cp312-cp312-manylinux_2_17_x86_64
+matplotlib-3.10.8.dist-info/WHEEL:Tag: cp312-cp312-manylinux2014_x86_64
+scikit_learn-1.8.0.dist-info/WHEEL:Tag: cp312-cp312-manylinux_2_27_x86_64
+scikit_learn-1.8.0.dist-info/WHEEL:Tag: cp312-cp312-manylinux_2_28_x86_64
+numpy-2.5.5.dist-info/WHEEL:Tag: cp312-cp312-manylinux_2_27_x86_64
+numpy-2.5.5.dist-info/WHEEL:Tag: cp312-cp312-manylinux_2_28_x86_64

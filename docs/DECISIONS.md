@@ -117,7 +117,7 @@ For subsequent decisions record date, alternatives, evidence, trade-offs, conseq
 
 **Consequences.** Training can be moved without changing Option C, the evidence database, or the paired evaluation. If feature preparation rather than fitting exceeds the Mac's limits, measure it and bring any change in data location or compute needs back for approval. Provider, paid resources and any actual data transfer remain open. [Portable training architecture](HLD.md#portable-offline-training)
 
-## D015 — Replay and artifact contracts — Proposed, 2026-12-03
+## D015 — Replay and artifact contracts — Accepted, 2026-12-04
 
 **Context.** The local timeline, benchmark, and portable trainer need stable evidence identities and compatible results. The AIT-ADS audit found repeat-like records and verified the scenario-local order of the pinned normalized export against the raw archive.
 
@@ -125,4 +125,64 @@ For subsequent decisions record date, alternatives, evidence, trade-offs, conseq
 
 **Proposed choice.** Give every raw record a stable source ID. Use a shared, mask-first replay engine, a versioned comparison export, and a numeric training-fold and model handoff. Keep the supplied anchor visible and exclude its review unit from scoring. Begin with a regularized logistic-regression candidate. Support record-level and repeat-aware units under separate policy IDs so Step 6 can select a primary policy and specify sensitivity analysis.
 
-**Consequences.** The browser and evaluator can use the same ranked units and source references. Cloud and local fits use the same contract. The evaluation protocol still needs to set case rules, unit policy, label handling, splits and metrics. Contract approval and all implementation and tests remain pending. [Low-level design](LLD.md)
+**Consequences.** The browser and evaluator can use the same ranked units and source references. Cloud and local fits use the same contract. The evaluation protocol still needs to set case rules, unit policy, label handling, splits and metrics. Implementation and product tests remain pending. [Low-level design](LLD.md)
+
+**Acceptance.** The user approved this protocol on 2026-12-04 after reviewing the preflight. D020 records the bounded negative-review addition. Authorization covers Step 7 planning.
+
+## D016 — Review unit, case selection and budget — Accepted, 2026-12-04
+
+**Context and evidence.** One dominant signature supplies 86.4% of all event-labeled rows. The earlier audit found 89,033 repeat-like keys among 1,817,250 event-labeled rows. A normalized-only Step 6 feasibility check found two admissible anchor strata in each scenario under the proposed timing and label rules. Candidate windows span 103–4,722 proxy reference groups after anchor-group exclusion. [Audit and reproduction](../experiments/2026-12-03-dataset-feasibility/README.md#step-6-normalized-case-feasibility)
+
+**Options and recommendation.** Use one record per slot for direct row attribution, or use the D015 same-second, same-detector, same-reporting-identity and signature group as a slot. Recommend groups for the primary comparison and a separately fit individual-record sensitivity. Keep all group members inspectable. Recommend one early and one later anchor per scenario, ±60 minutes, primary budget 20 and checks at 5, 10 and 50. One anchor or a narrower window would reduce work and sample less anchor or phase variation. Grouping reduces burst dominance and makes inspection cost per slot variable.
+
+**Consequences.** Freeze anchors and bounds offline and apply the same budget and policy to both methods within each comparison. Report anchor-detector skew, reference support and the budget ceiling. Validate the proposed cases and member provenance before fitting. Scope interpretation to documented evidence in the chosen windows. [Protocol](EVALUATION.md#2-data-cases-and-review-budgets)
+
+**Acceptance.** The user approved this protocol on 2026-12-04 after reviewing the preflight. D020 records the bounded negative-review addition. Authorization covers Step 7 planning.
+
+## D017 — Documented reference and bounded review — Accepted, 2026-12-04
+
+**Context and evidence.** D011 approves a bounded distractor review. AIT time FPs can contain incident evidence, event matching is detector-dependent, and the export can collapse multiple source labels to one. Event-only relevance would accept more delayed evidence at greater risk of ambiguous case membership. Time-window-only labels allow coincidental routine rows into the reference.
+
+**Options and recommendation.** Use a versioned event-to-phase crosswalk with published occurrence agreement for the fixed reference. Allow separate raw-supported relevance and unrelated judgments. For group retrieval require one qualifying inspectable member, for an unrelated group require review of every distinct payload, and exclude known conflicting groups from grouped fitting. Use bounded pre-fit positive audit and distractor packets, and a shared blinded post-prediction output pool. Broader review would increase confidence and effort. An event-only primary reference would require a separate attribution audit.
+
+**Consequences.** Preserve unknown and mixed states and manual provenance. Keep output judgments out of all model selection and training. The strict reference omits some plausible evidence and can leave phases without reference support. Report documented recall, adjudication coverage and precision bounds. Use the D011 output-comparison fallback if negative judgments are sparse. Require adequate confirmed negatives separately for supervised fitting. [Protocol](EVALUATION.md#3-ground-truth-and-bounded-adjudication)
+
+**Acceptance.** The user approved this protocol on 2026-12-04 after reviewing the preflight. D020 records the bounded negative-review addition. Authorization covers Step 7 planning.
+
+## D018 — Scenario holdout, baselines and model selection — Accepted, 2026-12-04
+
+**Context and evidence.** The eight scenarios share one main sequence, frequently recurring signatures and potentially overlapping cases within a scenario. AlertBERT grouped AIT variants for train/validation/test. Nested selection guards against tuning using test results.
+
+**Options and recommendation.** Prefer eight outer leave-one-scenario-out folds with seven inner validations and a small L2 logistic regularization grid. A permanent 4/2/2 split gives two permanently held-out variants and higher sensitivity to which cases are chosen. Fixed regularization reduces tuning expense and choice flexibility. Use the accepted host-and-time family as the concrete reporting-identity-then-time rule, plus a temporal comparator, a training-only signature shortcut comparator and a no-detector/signature-match ablation. Keep observable pair features compact and numeric.
+
+**Consequences.** Freeze case and feature rules, quarantine exact cross-scenario payload copies from fitting, enforce class-coverage gates and retain all fold manifests. Train on full-source examples with scenario-balanced weights. Run inner validation and held-out replay locally and use the portable CPU handoff for optional remote fitting under D014. The same artifact serves each fold's paired test masks. The estimate is out of fold on a small corpus of related variants. [Protocol](EVALUATION.md#4-split-training-and-model-selection)
+
+**Acceptance.** The user approved this protocol on 2026-12-04 after reviewing the preflight. D020 records the bounded negative-review addition. Authorization covers Step 7 planning.
+
+## D019 — Source masks, endpoints and completion — Accepted, 2026-12-04
+
+**Context and evidence.** All candidate windows have multiple source references, with uneven detector contributions. The dataset authors describe dependent Wazuh alerts triggered by Suricata. Controlled alert omission and incomplete judgments have precedent. A single pooled source-loss mean would hide availability and case-mix differences.
+
+**Options and recommendation.** Compare all archived rows to each named detector withheld individually before candidate or feature construction. Retain the anchor and fitted fold scorer. A single fixed detector would narrow the cause examined. A matched-volume deletion control or managed dropout training would add different estimands. Defer both. Use full-reference recall at 20 and its paired learned-minus-baseline and change-in-lift contrasts, plus visibility, survivor recall, documented ranking outcomes, phase coverage, timeline integrity and bounded output judgments. Use descriptive scenario-level results given the shared template.
+
+**Consequences.** Report candidate and reference losses, no-op cases, individual masks, matched deltas, and limitations on outage and causal interpretations. Require complete comparable replay cells, valid scorer provenance, exact citations and reproducible metrics. A valid comparison with zero or negative lift satisfies the scientific gate. Step 8 requires separate explicit user approval of the implementation plan. [Experiment matrix](EVALUATION.md#5-detector-withholding-and-experiment-matrix) · [Acceptance gates](EVALUATION.md#10-approval-and-acceptance-gates)
+
+**Acceptance.** The user approved this protocol on 2026-12-04 after reviewing the preflight. The three named detector conditions and approved score reporting apply. Authorization covers Step 7 planning.
+
+## D020 — Bounded pre-fit negative reserve — Accepted, 2026-12-04
+
+**Context and evidence.** The normal 16-packet-per-case draw yielded 24 distinct evidence-backed candidates. The smallest six-scenario inner fit retains only 10 groups under the conservative screen. An exploratory additional draw of at most eight groups per scenario raised the corresponding minimum to 58 groups. It mainly draws routine antivirus activity and needs formal verification. [Preflight](../experiments/2026-12-04-implementation-preflight/README.md)
+
+**Options and decision.** Retain the initial strata and review bound alone, expand the general blinded draw, or keep the original draw and add a capped evidence-guided review reserve. The user explicitly approved D015–D019 with the reserve. The reserve is triggered if confirmed base judgments fail an approved fit floor. Select up to eight additional distinct groups per scenario after the base review. Draw only from groups eligible for the original review, excluding groups already selected in either anchored case. Screen for affirmative routine-update or independently documented other-incident evidence using the checked selectors, then require case-specific review of every distinct member before assigning any label. Keep unresolved judgments unknown.
+
+**Consequences.** Apply the reserve once before any fit, lock the review layer, recheck all class floors and report the source and reason mix. These are evidence-enriched training packets. They do not alter the strict documented reference, post-prediction output review, or held-out feature access. If confirmed labels still fail the gate, raise a new decision before changing training or evaluation. [Approved procedure](EVALUATION.md#review-packets-and-freeze-order)
+
+## D021 — Ordered implementation and validation — Accepted, 2026-12-04
+
+**Context.** D015–D020 are approved. The plan must deliver an inspectable baseline investigation, a verified learned scorer, a shared browser and batch path, and the agreed evaluation on held-out scenarios.
+
+**Options and recommendation.** Build one vertically usable baseline replay first, then complete label preparation, numeric fitting portability, paired prototype and formal evaluation in order. Building all data, training and UI components before integration would postpone source and parity checks. Use one Python package, a locked base runtime and separated training and report dependencies, with a real AIT smoke case after synthetic fixture coverage. [Implementation plan](IMPLEMENTATION.md)
+
+**Consequences.** The milestone plan sets module boundaries, artifact and command paths, tests, effort and fallbacks. Verify version resolution in M0 and performance at the relevant execution gates. Start local and choose optional cloud fitting only if a measured bottleneck warrants it.
+
+**Acceptance.** The user explicitly approved D021 on 2026-12-04. Implement and verify one milestone at a time, starting with M0, and stop at each milestone boundary for user review.

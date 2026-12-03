@@ -27,6 +27,6 @@ Pre-step 1. No final problem statement, research contribution, papers shortlist,
 ## Next conversation at handoff
 Start by exploring practical project directions and what each would actually do. Compare feasibility, available data, evaluation methods and prior work. Work with the user to select one direction rather than unilaterally finalizing it.
 
-## Current status — 3 December 2026
+## Current status — 4 December 2026
 
-Steps 1–4 are complete. The user chose incident evidence reconstruction with incomplete telemetry on AIT-ADS v1, approved the empirical positioning and bounded manual distractor review, and accepted the local application, stack, and portable offline CPU training. Cloud CPU fitting is available as an option while replay and evaluation run locally. The Step 5 low-level design is drafted for review. [Roadmap](ROADMAP.md) · [Accepted scope](DECISIONS.md#d008--incident-evidence-reconstruction-with-incomplete-telemetry--accepted-2026-12-03) · [PRD](PRD.md) · [HLD](HLD.md) · [LLD](LLD.md)
+Steps 1–7 are complete. The user chose incident evidence reconstruction with incomplete telemetry on AIT-ADS v1, approved the local prototype and portable CPU fitting, and accepted D015–D019 with the bounded negative-label reserve in D020. A read-only preflight checked the raw anchors and negative availability. After D021 approval, Step 8 verified M0's environment and identity contracts. M1 awaits milestone review. [Roadmap](ROADMAP.md) · [PRD](PRD.md) · [HLD](HLD.md) · [LLD](LLD.md) · [Evaluation](EVALUATION.md) · [Plan](IMPLEMENTATION.md)

@@ -54,3 +54,86 @@ Among unmatched rows in the main phases, 64 shared the routine update signature 
 Listing the local archive found 247 members under two host folders, including five preprocessed test-log files and four nonempty `malicious_labels.txt` test reference files. The sample also includes training artifacts from other case folders. The author repository lists ten experiment archives. This confirms availability of audit-log material for a separately scoped evidence-recovery study. Comparable three-detector alerts and equivalent labels remain unverified. [ATLAS experiment archives](https://github.com/purseclab/ATLAS/tree/main/paper_experiments)
 
 The local check used the ZIP directory and opened all files ending in `/malicious_labels.txt` to check for nonempty content. Of the 24 label files, 4 were under `testing_logs` and 20 under `training_logs`. Preprocessed test-log files were counted by the `/output/testing_preprocessed_logs_` path prefix. No archived scripts or models were executed.
+
+## Step 6 normalized case feasibility
+
+2026-12-03. A read-only check used the pinned normalized export and phase CSV to test whether the proposed crosswalk, early and later anchor timing rules, and ±60-minute windows produce measurable candidate cases. The downloaded files matched their original SHA-256 values above. The raw archive and manual judgments were outside this check. A hit proxy is a distinct `(second, detector, signature, reporting host, reporting IP)` key with an allowed event token and matching exported phase. The previous audit verified that the exported phase agrees with the CSV intervals. The check chooses the first supported phase per stratum, the lower median distinct second, then the first available metadata key at that second. It drops that anchor group. Recorded counts are provisional until raw source resolution, canonical key checks and reference audit. Detector columns count proxy reference groups. Phase count is the number of distinct mapped phase names represented in the remaining proxy.
+
+| Scenario | Stratum | Proxy anchor phase | Detector | Reference groups | Phase names | AMiner | Suricata | Wazuh |
+|---|---|---|---|---:|---:|---:|---:|---:|
+| fox | Early | service_scans | Suricata | 3,746 | 6 | 805 | 13 | 2,928 |
+| fox | Later | webshell | AMiner | 3,746 | 6 | 804 | 14 | 2,928 |
+| harrison | Early | service_scans | Suricata | 4,705 | 5 | 905 | 9 | 3,791 |
+| harrison | Later | webshell | AMiner | 4,722 | 5 | 914 | 10 | 3,798 |
+| russellmitchell | Early | service_scans | Suricata | 142 | 6 | 49 | 21 | 72 |
+| russellmitchell | Later | webshell | AMiner | 142 | 5 | 48 | 22 | 72 |
+| santos | Early | service_scans | Suricata | 145 | 6 | 56 | 10 | 79 |
+| santos | Later | webshell | AMiner | 145 | 6 | 55 | 11 | 79 |
+| shaw | Early | network_scans | AMiner | 103 | 5 | 45 | 0 | 58 |
+| shaw | Later | webshell | AMiner | 103 | 5 | 45 | 0 | 58 |
+| wardbeck | Early | service_scans | Suricata | 116 | 6 | 44 | 9 | 63 |
+| wardbeck | Later | webshell | AMiner | 116 | 6 | 43 | 10 | 63 |
+| wheeler | Early | service_scans | Suricata | 3,347 | 4 | 775 | 16 | 2,556 |
+| wheeler | Later | webshell | AMiner | 3,347 | 4 | 774 | 17 | 2,556 |
+| wilson | Early | service_scans | Suricata | 3,812 | 6 | 793 | 17 | 3,002 |
+| wilson | Later | webshell | AMiner | 3,812 | 5 | 792 | 18 | 3,002 |
+
+The check met neither raw-anchor validation nor labeling or model acceptance criteria by itself. It verifies the proposed reference-count proxy and exposes anchor detector bias and uneven source coverage. No candidate ranker was run. [Step 6 proposal](../../docs/EVALUATION.md)
+
+To reproduce the read-only check with the inputs from the earlier audit, run the following command. The detector initials in the output expand to AMiner, Suricata and Wazuh.
+
+```sh
+python3 - /tmp/ai-soc-ait-audit/alerts_csv.zip /tmp/ai-soc-ait-audit/labels.csv <<'PY'
+import csv
+import io
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+from zipfile import ZipFile
+
+crosswalk = {
+    'dns_scan': 'network_scans', 'service_scan': 'service_scans',
+    'wpscan': 'wpscan', 'dirb': 'dirb', 'webshell_cmd': 'webshell',
+    'crack_passwords': 'cracking', 'online_cracking': 'cracking',
+    'escalated_sudo_command': 'privilege_escalation',
+}
+early = {'network_scans', 'service_scans', 'wpscan', 'dirb'}
+late = {'webshell', 'cracking', 'reverse_shell', 'privilege_escalation'}
+phases = defaultdict(list)
+with open(sys.argv[2], newline='', encoding='utf-8') as phase_file:
+    for row in csv.DictReader(phase_file):
+        phases[row['scenario']].append((float(row['start']), float(row['end']), row['attack']))
+
+print('scenario cohort anchor_phase anchor_detector reference_groups phase_count AMiner Suricata Wazuh')
+with ZipFile(sys.argv[1]) as archive:
+    for member in sorted(archive.namelist()):
+        if not member.endswith('_alerts.txt'):
+            continue
+        scenario = Path(member).name.removesuffix('_alerts.txt')
+        positives = defaultdict(set)
+        with io.TextIOWrapper(archive.open(member), encoding='utf-8', newline='') as rows:
+            for row in csv.DictReader(rows):
+                phase = crosswalk.get(row['event_label'])
+                if not phase or phase != row['time_label']:
+                    continue
+                signature = row['short']
+                key = (int(row['time']), signature[0], signature, row['host'], row['ip'])
+                positives[phase].add(key)
+        for cohort, names in [('early', early), ('late', late)]:
+            found = next(((start, end, phase) for start, end, phase in sorted(phases[scenario])
+                          if phase in names and any(start <= key[0] < end for key in positives[phase])), None)
+            if found is None:
+                print(scenario, cohort, 'missing')
+                continue
+            start, end, phase = found
+            anchor_options = [key for key in positives[phase] if start <= key[0] < end]
+            seconds = sorted({key[0] for key in anchor_options})
+            second = seconds[(len(seconds) - 1) // 2]
+            anchor = min(key for key in anchor_options if key[0] == second)
+            visible = {key: p for p, keys in positives.items() for key in keys
+                       if second - 3600 <= key[0] < second + 3600 and key != anchor}
+            counts = Counter(key[1] for key in visible)
+            print(scenario, cohort, phase, anchor[1], len(visible), len(set(visible.values())),
+                  *(counts[detector] for detector in ('A', 'S', 'W')))
+PY
+```

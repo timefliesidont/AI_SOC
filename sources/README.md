@@ -53,3 +53,30 @@ Official capability and license documentation consulted 2026-12-03 for the propo
 | T06 | DuckDB documentation. [Querying Parquet files](https://duckdb.org/docs/current/guides/file_formats/query_parquet) | Filter and projection pushdown for a file-oriented analytics alternative |
 | T07 | Google Colab. [Colab FAQ](https://research.google.com/colaboratory/faq.html) | Standard runtimes, virtual machine lifetimes and variable resource limits |
 | T08 | Google Cloud Compute Engine. [Machine families resource and comparison guide](https://docs.cloud.google.com/compute/docs/machine-resource) | Configurable CPU VM families as a possible hosted fitting environment |
+
+## Step 6 evaluation methods
+
+Accessed 2026-12-03. See [research notes](../docs/RESEARCH.md#step-6--evaluation-design-evidence-2026-12-03) for methods, outcomes, limitations and interpretation. S4, S5, S13, S16, S19 and S21 were revisited. No source code, external benchmark data or paper figures are reused.
+
+| ID | Primary source | Material consulted |
+|---|---|---|
+| S25 | Buckley & Voorhees (July 2004), *Retrieval evaluation with incomplete information*, SIGIR, 25–32. [DOI](https://doi.org/10.1145/1008992.1009000) · [NIST paper copy](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=150469) | §§2–5, Table 1 and Figs. 2–3 on judgement sampling and incomplete references |
+| S26 | Cawley & Talbot (July 2010), *On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation*, JMLR, 11(70), 2079–2107. [Paper](https://www.jmlr.org/papers/v11/cawley10a.html) | §§4–6 and Table 8 on selection bias and nested assessment |
+| S27 | Järvelin & Kekäläinen (October 2002), *Cumulated gain-based evaluation of IR techniques*, TOIS, 20(4), 422–446. [DOI](https://doi.org/10.1145/582415.582418) · [Paper copy](https://faculty.cc.gatech.edu/~zha/CS8803WST/dcg.pdf) | §§2.2–2.3 and 3.1–3.2 with Fig. 2 on ranking discount and the ideal reference |
+| T09 | scikit-learn developers, [StandardScaler documentation](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html) | Weighted fitted statistics and constant-feature scale convention. Exact dependency versions will be pinned during implementation planning. |
+
+## Step 7 implementation planning
+
+Accessed 2026-12-04. The audit rechecked S4 §§3.1 and 3.4 and S13 export timestamp and event-matching logic. The new [preflight record](../experiments/2026-12-04-implementation-preflight/README.md) records local archive observations. Neither upstream code nor dataset payloads were copied into the project plan.
+
+| ID | Primary source | Material consulted |
+|---|---|---|
+| T10 | Astral, [uv locking and syncing](https://docs.astral.sh/uv/concepts/projects/sync/) | Lock validation and reproducible environment flows |
+| T11 | Pallets, [Flask 3.1.3](https://pypi.org/project/Flask/3.1.3/) · [Flask templating](https://flask.palletsprojects.com/en/stable/templating/) | Python requirements, BSD-3-Clause terms and Jinja integration |
+| T12 | scikit-learn developers, [1.8.0 release files](https://pypi.org/project/scikit-learn/1.8.0/#files) · [1.8 estimator API](https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html) | BSD-3-Clause release, CPython 3.12 macOS ARM64 and Linux x86-64 wheels, L2 configuration and compatible solver |
+| T13 | pytest, [pytest 9.0.2](https://pypi.org/project/pytest/9.0.2/) · Hatch, [Hatchling 1.29.0](https://pypi.org/project/hatchling/1.29.0/) | Python requirements and editable project/test packaging sources |
+| T14 | Matplotlib development team, [Matplotlib 3.10.8](https://pypi.org/project/matplotlib/3.10.8/) | CPython 3.12 release wheels on both intended architectures |
+
+## Step 8 M0 verification
+
+Accessed 2026-12-04. T15. Astral, [uv 0.13.12](https://pypi.org/project/uv/0.13.12/), released 1 December 2026 under MIT or Apache-2.0. Consulted the PyPI release files and license, [project platform configuration](https://docs.astral.sh/uv/concepts/projects/config/#limited-resolution-environments) and [sync reference](https://docs.astral.sh/uv/reference/cli/#uv-sync), including native trust options. Used the SHA-256-verified uv wheel in local scratch space. [M0 verification](../experiments/2026-12-04-m0-environment-contracts/README.md)

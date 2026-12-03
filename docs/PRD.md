@@ -82,5 +82,5 @@ Product acceptance depends on a working, inspectable comparison. Whether the lea
 
 ## Design and evaluation handoff
 
-- **Architecture.** The [HLD](HLD.md) compares local application and storage options. Approval of the delivery shape covers the workflow and output. The framework, data stores and execution layout are Step 4 decisions.
-- **Protocol.** The exact anchor policy, review unit, time bounds, review-budget value, annotation rubric, held-out allocation, ranker and metric reporting thresholds belong to later design and evaluation stages. They remain open in [EVALUATION.md](EVALUATION.md).
+- **Architecture.** The [HLD](HLD.md) records the approved application, shared local replay and portable CPU fitting. The [LLD](LLD.md) records the approved replay, inspection and export contracts.
+- **Protocol and delivery.** Step 6 approves grouped slots with inspectable members, fixed case windows, bounded judgments and reserve, scenario holdout and detector-specific comparisons. These specifications support FR-02–FR-07 and AC-02–AC-06. The approved Step 7 plan maps them to milestone acceptance and a working prototype. Product acceptance tests begin after the environment and identity contracts in M0. [Evaluation gates](EVALUATION.md#10-approval-and-acceptance-gates) · [Implementation plan](IMPLEMENTATION.md)

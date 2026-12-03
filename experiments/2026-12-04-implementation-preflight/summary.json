@@ -1,0 +1,1278 @@
+{
+  "base_negative_support": {
+    "minimum_negative_groups": 10,
+    "minimum_negative_records": 11,
+    "minimum_scenarios_with_negatives": 4,
+    "partitions_below_group_floor": 7,
+    "per_scenario": {
+      "fox": {
+        "evidence_types": {
+          "clamav_update": 2
+        },
+        "groups": 2,
+        "records": 2
+      },
+      "harrison": {
+        "evidence_types": {
+          "documented_other_case": 9,
+          "ubuntu_package_request": 1
+        },
+        "groups": 10,
+        "records": 10
+      },
+      "russellmitchell": {
+        "evidence_types": {
+          "clamav_update": 3
+        },
+        "groups": 3,
+        "records": 3
+      },
+      "santos": {
+        "evidence_types": {
+          "clamav_update": 2
+        },
+        "groups": 2,
+        "records": 3
+      },
+      "shaw": {
+        "evidence_types": {},
+        "groups": 0,
+        "records": 0
+      },
+      "wardbeck": {
+        "evidence_types": {
+          "clamav_update": 3
+        },
+        "groups": 3,
+        "records": 3
+      },
+      "wheeler": {
+        "evidence_types": {},
+        "groups": 0,
+        "records": 0
+      },
+      "wilson": {
+        "evidence_types": {
+          "clamav_update": 3,
+          "ubuntu_package_request": 1
+        },
+        "groups": 4,
+        "records": 4
+      }
+    },
+    "six_scenario_fit_partitions": [
+      {
+        "excluded_scenarios": [
+          "fox",
+          "harrison"
+        ],
+        "negative_groups": 12,
+        "negative_records": 13,
+        "scenarios_with_negatives": 4
+      },
+      {
+        "excluded_scenarios": [
+          "fox",
+          "russellmitchell"
+        ],
+        "negative_groups": 19,
+        "negative_records": 20,
+        "scenarios_with_negatives": 4
+      },
+      {
+        "excluded_scenarios": [
+          "fox",
+          "santos"
+        ],
+        "negative_groups": 20,
+        "negative_records": 20,
+        "scenarios_with_negatives": 4
+      },
+      {
+        "excluded_scenarios": [
+          "fox",
+          "shaw"
+        ],
+        "negative_groups": 22,
+        "negative_records": 23,
+        "scenarios_with_negatives": 5
+      },
+      {
+        "excluded_scenarios": [
+          "fox",
+          "wardbeck"
+        ],
+        "negative_groups": 19,
+        "negative_records": 20,
+        "scenarios_with_negatives": 4
+      },
+      {
+        "excluded_scenarios": [
+          "fox",
+          "wheeler"
+        ],
+        "negative_groups": 22,
+        "negative_records": 23,
+        "scenarios_with_negatives": 5
+      },
+      {
+        "excluded_scenarios": [
+          "fox",
+          "wilson"
+        ],
+        "negative_groups": 18,
+        "negative_records": 19,
+        "scenarios_with_negatives": 4
+      },
+      {
+        "excluded_scenarios": [
+          "harrison",
+          "russellmitchell"
+        ],
+        "negative_groups": 11,
+        "negative_records": 12,
+        "scenarios_with_negatives": 4
+      },
+      {
+        "excluded_scenarios": [
+          "harrison",
+          "santos"
+        ],
+        "negative_groups": 12,
+        "negative_records": 12,
+        "scenarios_with_negatives": 4
+      },
+      {
+        "excluded_scenarios": [
+          "harrison",
+          "shaw"
+        ],
+        "negative_groups": 14,
+        "negative_records": 15,
+        "scenarios_with_negatives": 5
+      },
+      {
+        "excluded_scenarios": [
+          "harrison",
+          "wardbeck"
+        ],
+        "negative_groups": 11,
+        "negative_records": 12,
+        "scenarios_with_negatives": 4
+      },
+      {
+        "excluded_scenarios": [
+          "harrison",
+          "wheeler"
+        ],
+        "negative_groups": 14,
+        "negative_records": 15,
+        "scenarios_with_negatives": 5
+      },
+      {
+        "excluded_scenarios": [
+          "harrison",
+          "wilson"
+        ],
+        "negative_groups": 10,
+        "negative_records": 11,
+        "scenarios_with_negatives": 4
+      },
+      {
+        "excluded_scenarios": [
+          "russellmitchell",
+          "santos"
+        ],
+        "negative_groups": 19,
+        "negative_records": 19,
+        "scenarios_with_negatives": 4
+      },
+      {
+        "excluded_scenarios": [
+          "russellmitchell",
+          "shaw"
+        ],
+        "negative_groups": 21,
+        "negative_records": 22,
+        "scenarios_with_negatives": 5
+      },
+      {
+        "excluded_scenarios": [
+          "russellmitchell",
+          "wardbeck"
+        ],
+        "negative_groups": 18,
+        "negative_records": 19,
+        "scenarios_with_negatives": 4
+      },
+      {
+        "excluded_scenarios": [
+          "russellmitchell",
+          "wheeler"
+        ],
+        "negative_groups": 21,
+        "negative_records": 22,
+        "scenarios_with_negatives": 5
+      },
+      {
+        "excluded_scenarios": [
+          "russellmitchell",
+          "wilson"
+        ],
+        "negative_groups": 17,
+        "negative_records": 18,
+        "scenarios_with_negatives": 4
+      },
+      {
+        "excluded_scenarios": [
+          "santos",
+          "shaw"
+        ],
+        "negative_groups": 22,
+        "negative_records": 22,
+        "scenarios_with_negatives": 5
+      },
+      {
+        "excluded_scenarios": [
+          "santos",
+          "wardbeck"
+        ],
+        "negative_groups": 19,
+        "negative_records": 19,
+        "scenarios_with_negatives": 4
+      },
+      {
+        "excluded_scenarios": [
+          "santos",
+          "wheeler"
+        ],
+        "negative_groups": 22,
+        "negative_records": 22,
+        "scenarios_with_negatives": 5
+      },
+      {
+        "excluded_scenarios": [
+          "santos",
+          "wilson"
+        ],
+        "negative_groups": 18,
+        "negative_records": 18,
+        "scenarios_with_negatives": 4
+      },
+      {
+        "excluded_scenarios": [
+          "shaw",
+          "wardbeck"
+        ],
+        "negative_groups": 21,
+        "negative_records": 22,
+        "scenarios_with_negatives": 5
+      },
+      {
+        "excluded_scenarios": [
+          "shaw",
+          "wheeler"
+        ],
+        "negative_groups": 24,
+        "negative_records": 25,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "shaw",
+          "wilson"
+        ],
+        "negative_groups": 20,
+        "negative_records": 21,
+        "scenarios_with_negatives": 5
+      },
+      {
+        "excluded_scenarios": [
+          "wardbeck",
+          "wheeler"
+        ],
+        "negative_groups": 21,
+        "negative_records": 22,
+        "scenarios_with_negatives": 5
+      },
+      {
+        "excluded_scenarios": [
+          "wardbeck",
+          "wilson"
+        ],
+        "negative_groups": 17,
+        "negative_records": 18,
+        "scenarios_with_negatives": 4
+      },
+      {
+        "excluded_scenarios": [
+          "wheeler",
+          "wilson"
+        ],
+        "negative_groups": 20,
+        "negative_records": 21,
+        "scenarios_with_negatives": 5
+      }
+    ]
+  },
+  "cases": {
+    "fox-early": {
+      "anchor": {
+        "cross_scenario_duplicate": false,
+        "detector": "suricata",
+        "endpoints_or_embedded_log": true,
+        "event_label": "service_scan",
+        "line": 35644,
+        "member": "fox_wazuh.json",
+        "phase": [
+          1642508220.0,
+          1642508267.0,
+          "service_scans"
+        ],
+        "raw_line_sha256": "5eae1bd8d657882bc1e40cfcb6f367287dcd7d54f7a4db1c721b57f9a20a2a9b",
+        "raw_projection_match": true,
+        "record_id": "f97d1884286fac45f6d68e1050222ad6e514d17cc71879f79fee92e0f8c6eba1"
+      },
+      "base_packet_count": 16,
+      "references": {
+        "group_reference_by_detector": {
+          "aminer": 805,
+          "suricata": 13,
+          "wazuh": 2928
+        },
+        "group_reference_count": 3746,
+        "group_reference_phases": [
+          "cracking",
+          "dirb",
+          "privilege_escalation",
+          "service_scans",
+          "webshell",
+          "wpscan"
+        ],
+        "record_reference_count": 419900,
+        "window_within_observed_time_range": true
+      },
+      "reserve_packet_count": 7
+    },
+    "fox-later": {
+      "anchor": {
+        "cross_scenario_duplicate": false,
+        "detector": "aminer",
+        "endpoints_or_embedded_log": true,
+        "event_label": "webshell_cmd",
+        "line": 10408,
+        "member": "fox_aminer.json",
+        "phase": [
+          1642509480.0,
+          1642509510.0,
+          "webshell"
+        ],
+        "raw_line_sha256": "3aad2acb9ae898d7d86499fe29c953dd0d11ae59300127e0a4de379cf259bcb0",
+        "raw_projection_match": true,
+        "record_id": "b1c02f2138f98714653c58bd2b788e63bff3c33acdb1c70986459868d179df1f"
+      },
+      "base_packet_count": 16,
+      "references": {
+        "group_reference_by_detector": {
+          "aminer": 804,
+          "suricata": 14,
+          "wazuh": 2928
+        },
+        "group_reference_count": 3746,
+        "group_reference_phases": [
+          "cracking",
+          "dirb",
+          "privilege_escalation",
+          "service_scans",
+          "webshell",
+          "wpscan"
+        ],
+        "record_reference_count": 419900,
+        "window_within_observed_time_range": true
+      },
+      "reserve_packet_count": 1
+    },
+    "harrison-early": {
+      "anchor": {
+        "cross_scenario_duplicate": false,
+        "detector": "suricata",
+        "endpoints_or_embedded_log": true,
+        "event_label": "service_scan",
+        "line": 152293,
+        "member": "harrison_wazuh.json",
+        "phase": [
+          1644304579.0,
+          1644305316.0,
+          "service_scans"
+        ],
+        "raw_line_sha256": "6736daffe3935e5a6680438e2dc913de1e54cfe8b39c77bb9691f58c5d45509b",
+        "raw_projection_match": true,
+        "record_id": "be9cc7e05800f63945e16f83b183bd189eb184e851f6faacf410da54782c7fdd"
+      },
+      "base_packet_count": 16,
+      "references": {
+        "group_reference_by_detector": {
+          "aminer": 905,
+          "suricata": 9,
+          "wazuh": 3791
+        },
+        "group_reference_count": 4705,
+        "group_reference_phases": [
+          "cracking",
+          "dirb",
+          "service_scans",
+          "webshell",
+          "wpscan"
+        ],
+        "record_reference_count": 424811,
+        "window_within_observed_time_range": true
+      },
+      "reserve_packet_count": 7
+    },
+    "harrison-later": {
+      "anchor": {
+        "cross_scenario_duplicate": false,
+        "detector": "aminer",
+        "endpoints_or_embedded_log": true,
+        "event_label": "webshell_cmd",
+        "line": 10084,
+        "member": "harrison_aminer.json",
+        "phase": [
+          1644306959.0,
+          1644306997.0,
+          "webshell"
+        ],
+        "raw_line_sha256": "e0e508c12180195bcb16a47e7a2b4ab9918a2a0b30ad24c7c011678839222c59",
+        "raw_projection_match": true,
+        "record_id": "5a1abfa3f16bec9a22db915dc363375745b4109895cd7c761815b5b902945004"
+      },
+      "base_packet_count": 16,
+      "references": {
+        "group_reference_by_detector": {
+          "aminer": 914,
+          "suricata": 10,
+          "wazuh": 3798
+        },
+        "group_reference_count": 4722,
+        "group_reference_phases": [
+          "cracking",
+          "dirb",
+          "privilege_escalation",
+          "service_scans",
+          "wpscan"
+        ],
+        "record_reference_count": 424852,
+        "window_within_observed_time_range": true
+      },
+      "reserve_packet_count": 1
+    },
+    "russellmitchell-early": {
+      "anchor": {
+        "cross_scenario_duplicate": false,
+        "detector": "suricata",
+        "endpoints_or_embedded_log": true,
+        "event_label": "service_scan",
+        "line": 25454,
+        "member": "russellmitchell_wazuh.json",
+        "phase": [
+          1642996606.0,
+          1642996645.0,
+          "service_scans"
+        ],
+        "raw_line_sha256": "765f74d15e135cb4d1058a313ba5122f6ad13b1e39b05804b503cd838b2a4f17",
+        "raw_projection_match": true,
+        "record_id": "8127f746163f366cd6884736bb27eb3d8600990bd8456cf7e67e3bb7d3242348"
+      },
+      "base_packet_count": 16,
+      "references": {
+        "group_reference_by_detector": {
+          "aminer": 49,
+          "suricata": 21,
+          "wazuh": 72
+        },
+        "group_reference_count": 142,
+        "group_reference_phases": [
+          "cracking",
+          "dirb",
+          "privilege_escalation",
+          "service_scans",
+          "webshell",
+          "wpscan"
+        ],
+        "record_reference_count": 10944,
+        "window_within_observed_time_range": true
+      },
+      "reserve_packet_count": 8
+    },
+    "russellmitchell-later": {
+      "anchor": {
+        "cross_scenario_duplicate": false,
+        "detector": "aminer",
+        "endpoints_or_embedded_log": true,
+        "event_label": "webshell_cmd",
+        "line": 3876,
+        "member": "russellmitchell_aminer.json",
+        "phase": [
+          1642996699.0,
+          1642996762.0,
+          "webshell"
+        ],
+        "raw_line_sha256": "ba883f548a383e5cc4d42d49c3f250bd82635c2ecfdff60616e297e397d02185",
+        "raw_projection_match": true,
+        "record_id": "fff545573da9309edb1f4481da73b84fb986a085c5e33d6d14eed93929bf3cdb"
+      },
+      "base_packet_count": 16,
+      "references": {
+        "group_reference_by_detector": {
+          "aminer": 48,
+          "suricata": 22,
+          "wazuh": 72
+        },
+        "group_reference_count": 142,
+        "group_reference_phases": [
+          "cracking",
+          "dirb",
+          "privilege_escalation",
+          "service_scans",
+          "wpscan"
+        ],
+        "record_reference_count": 10944,
+        "window_within_observed_time_range": true
+      },
+      "reserve_packet_count": 0
+    },
+    "santos-early": {
+      "anchor": {
+        "cross_scenario_duplicate": false,
+        "detector": "suricata",
+        "endpoints_or_embedded_log": true,
+        "event_label": "service_scan",
+        "line": 108062,
+        "member": "santos_wazuh.json",
+        "phase": [
+          1642418490.0,
+          1642418520.0,
+          "service_scans"
+        ],
+        "raw_line_sha256": "5f0fd4cc2c5c904000d3dce0f7b1ff8867541dcfbefff78dcdeae67ba477a072",
+        "raw_projection_match": true,
+        "record_id": "0014466e29819531566c6ac251c99672b0a7683edd53aaefc7422ce73bfe9c62"
+      },
+      "base_packet_count": 16,
+      "references": {
+        "group_reference_by_detector": {
+          "aminer": 56,
+          "suricata": 10,
+          "wazuh": 79
+        },
+        "group_reference_count": 145,
+        "group_reference_phases": [
+          "cracking",
+          "dirb",
+          "privilege_escalation",
+          "service_scans",
+          "webshell",
+          "wpscan"
+        ],
+        "record_reference_count": 11143,
+        "window_within_observed_time_range": true
+      },
+      "reserve_packet_count": 8
+    },
+    "santos-later": {
+      "anchor": {
+        "cross_scenario_duplicate": false,
+        "detector": "aminer",
+        "endpoints_or_embedded_log": true,
+        "event_label": "webshell_cmd",
+        "line": 4157,
+        "member": "santos_aminer.json",
+        "phase": [
+          1642418578.0,
+          1642418656.0,
+          "webshell"
+        ],
+        "raw_line_sha256": "7a5b22aa3af01e231e35fcd7828712c83c63d03f8dac69518c3eb9e9bd96ad28",
+        "raw_projection_match": true,
+        "record_id": "c63007008621354552a314f2b7fb2887e5fcb9bd1b3e3d12805cb88411e25671"
+      },
+      "base_packet_count": 16,
+      "references": {
+        "group_reference_by_detector": {
+          "aminer": 55,
+          "suricata": 11,
+          "wazuh": 79
+        },
+        "group_reference_count": 145,
+        "group_reference_phases": [
+          "cracking",
+          "dirb",
+          "privilege_escalation",
+          "service_scans",
+          "webshell",
+          "wpscan"
+        ],
+        "record_reference_count": 11143,
+        "window_within_observed_time_range": true
+      },
+      "reserve_packet_count": 0
+    },
+    "shaw-early": {
+      "anchor": {
+        "cross_scenario_duplicate": false,
+        "detector": "aminer",
+        "endpoints_or_embedded_log": true,
+        "event_label": "dns_scan",
+        "line": 727,
+        "member": "shaw_aminer.json",
+        "phase": [
+          1643467020.0,
+          1643467117.0,
+          "network_scans"
+        ],
+        "raw_line_sha256": "d375659c57f761986d1b2f0df1bc033f0d33a64090d8b9fcb577a7bff21d5bab",
+        "raw_projection_match": true,
+        "record_id": "0a154ec6415376fe647530f8e208f483d51148e9e6303f295a1b03719bbed565"
+      },
+      "base_packet_count": 16,
+      "references": {
+        "group_reference_by_detector": {
+          "aminer": 45,
+          "wazuh": 58
+        },
+        "group_reference_count": 103,
+        "group_reference_phases": [
+          "cracking",
+          "dirb",
+          "privilege_escalation",
+          "webshell",
+          "wpscan"
+        ],
+        "record_reference_count": 6039,
+        "window_within_observed_time_range": true
+      },
+      "reserve_packet_count": 8
+    },
+    "shaw-later": {
+      "anchor": {
+        "cross_scenario_duplicate": false,
+        "detector": "aminer",
+        "endpoints_or_embedded_log": true,
+        "event_label": "webshell_cmd",
+        "line": 1549,
+        "member": "shaw_aminer.json",
+        "phase": [
+          1643467180.0,
+          1643467201.0,
+          "webshell"
+        ],
+        "raw_line_sha256": "13515455c247967d3c7b4039b08114c592510fd0cd1240f119d13047c84377c6",
+        "raw_projection_match": true,
+        "record_id": "0fc6ba51cec3d3ffcde36f6c8eed58a3f629a3e3f9a371dab6b45a7d874da03b"
+      },
+      "base_packet_count": 16,
+      "references": {
+        "group_reference_by_detector": {
+          "aminer": 45,
+          "wazuh": 58
+        },
+        "group_reference_count": 103,
+        "group_reference_phases": [
+          "cracking",
+          "dirb",
+          "network_scans",
+          "privilege_escalation",
+          "wpscan"
+        ],
+        "record_reference_count": 6039,
+        "window_within_observed_time_range": true
+      },
+      "reserve_packet_count": 0
+    },
+    "wardbeck-early": {
+      "anchor": {
+        "cross_scenario_duplicate": false,
+        "detector": "suricata",
+        "endpoints_or_embedded_log": true,
+        "event_label": "service_scan",
+        "line": 74363,
+        "member": "wardbeck_wazuh.json",
+        "phase": [
+          1642939860.0,
+          1642939887.0,
+          "service_scans"
+        ],
+        "raw_line_sha256": "1ae9f175aeccbf94ea8a0730d02e19e38f4395a6a7ef6633ca6df9683e5961e1",
+        "raw_projection_match": true,
+        "record_id": "62692cd444789915d9d122ad0c02cd7be91765dcc4e1ae97d3163e7977419924"
+      },
+      "base_packet_count": 16,
+      "references": {
+        "group_reference_by_detector": {
+          "aminer": 44,
+          "suricata": 9,
+          "wazuh": 63
+        },
+        "group_reference_count": 116,
+        "group_reference_phases": [
+          "cracking",
+          "dirb",
+          "privilege_escalation",
+          "service_scans",
+          "webshell",
+          "wpscan"
+        ],
+        "record_reference_count": 6082,
+        "window_within_observed_time_range": true
+      },
+      "reserve_packet_count": 8
+    },
+    "wardbeck-later": {
+      "anchor": {
+        "cross_scenario_duplicate": false,
+        "detector": "aminer",
+        "endpoints_or_embedded_log": true,
+        "event_label": "webshell_cmd",
+        "line": 2961,
+        "member": "wardbeck_aminer.json",
+        "phase": [
+          1642939937.0,
+          1642940025.0,
+          "webshell"
+        ],
+        "raw_line_sha256": "82107948e4bbe6ef57ec8e9a3580986579ef40fd488429dd38eb45a08349db3b",
+        "raw_projection_match": true,
+        "record_id": "c6f9203f68116290195d727814a7361ecfd8734626ef372f74ad06677ef0e97f"
+      },
+      "base_packet_count": 16,
+      "references": {
+        "group_reference_by_detector": {
+          "aminer": 43,
+          "suricata": 10,
+          "wazuh": 63
+        },
+        "group_reference_count": 116,
+        "group_reference_phases": [
+          "cracking",
+          "dirb",
+          "privilege_escalation",
+          "service_scans",
+          "webshell",
+          "wpscan"
+        ],
+        "record_reference_count": 6082,
+        "window_within_observed_time_range": true
+      },
+      "reserve_packet_count": 0
+    },
+    "wheeler-early": {
+      "anchor": {
+        "cross_scenario_duplicate": false,
+        "detector": "suricata",
+        "endpoints_or_embedded_log": true,
+        "event_label": "service_scan",
+        "line": 151412,
+        "member": "wheeler_wazuh.json",
+        "phase": [
+          1643528343.0,
+          1643528369.0,
+          "service_scans"
+        ],
+        "raw_line_sha256": "a9e1e7c70156880b855b395425511e70d803e8544d46239d404a8fd79c55142a",
+        "raw_projection_match": true,
+        "record_id": "432709156dbff970ca5af1cb6bf10d96b3dd9b03405ffb4ea4341c8b625b7b98"
+      },
+      "base_packet_count": 16,
+      "references": {
+        "group_reference_by_detector": {
+          "aminer": 775,
+          "suricata": 16,
+          "wazuh": 2556
+        },
+        "group_reference_count": 3347,
+        "group_reference_phases": [
+          "dirb",
+          "service_scans",
+          "webshell",
+          "wpscan"
+        ],
+        "record_reference_count": 430508,
+        "window_within_observed_time_range": true
+      },
+      "reserve_packet_count": 8
+    },
+    "wheeler-later": {
+      "anchor": {
+        "cross_scenario_duplicate": false,
+        "detector": "aminer",
+        "endpoints_or_embedded_log": true,
+        "event_label": "webshell_cmd",
+        "line": 12158,
+        "member": "wheeler_aminer.json",
+        "phase": [
+          1643529406.0,
+          1643529428.0,
+          "webshell"
+        ],
+        "raw_line_sha256": "9d23df046214713af8cb7ab5ce5d26ccc929efbb487bae4b53f1754e04599e70",
+        "raw_projection_match": true,
+        "record_id": "2c878ad8d47e9041dbe09c52a6e517be2610a2cb522b807a4bee36eb1cc17f4d"
+      },
+      "base_packet_count": 16,
+      "references": {
+        "group_reference_by_detector": {
+          "aminer": 774,
+          "suricata": 17,
+          "wazuh": 2556
+        },
+        "group_reference_count": 3347,
+        "group_reference_phases": [
+          "dirb",
+          "service_scans",
+          "webshell",
+          "wpscan"
+        ],
+        "record_reference_count": 430508,
+        "window_within_observed_time_range": true
+      },
+      "reserve_packet_count": 0
+    },
+    "wilson-early": {
+      "anchor": {
+        "cross_scenario_duplicate": false,
+        "detector": "suricata",
+        "endpoints_or_embedded_log": true,
+        "event_label": "service_scan",
+        "line": 152286,
+        "member": "wilson_wazuh.json",
+        "phase": [
+          1644231553.0,
+          1644231584.0,
+          "service_scans"
+        ],
+        "raw_line_sha256": "c4472746308b0ddae152b9b6eaba7f4dc5164d07edc10d99eeb0ed538f706810",
+        "raw_projection_match": true,
+        "record_id": "07a1914f9f40dc4d9b817e0f276064b85ef8fc7389e1a3775d6b6a6c9b4ccca7"
+      },
+      "base_packet_count": 16,
+      "references": {
+        "group_reference_by_detector": {
+          "aminer": 793,
+          "suricata": 17,
+          "wazuh": 3002
+        },
+        "group_reference_count": 3812,
+        "group_reference_phases": [
+          "cracking",
+          "dirb",
+          "privilege_escalation",
+          "service_scans",
+          "webshell",
+          "wpscan"
+        ],
+        "record_reference_count": 434699,
+        "window_within_observed_time_range": true
+      },
+      "reserve_packet_count": 8
+    },
+    "wilson-later": {
+      "anchor": {
+        "cross_scenario_duplicate": false,
+        "detector": "aminer",
+        "endpoints_or_embedded_log": true,
+        "event_label": "webshell_cmd",
+        "line": 8784,
+        "member": "wilson_aminer.json",
+        "phase": [
+          1644232827.0,
+          1644232839.0,
+          "webshell"
+        ],
+        "raw_line_sha256": "93a98f1f0ca26089ce0db71a2149383e08b3273287ce1cfe1bd181f50b36d7b7",
+        "raw_projection_match": true,
+        "record_id": "5c29a4e92e829a85f5a47c3dc48365dc67f4a01d26927af627e32aca505008bb"
+      },
+      "base_packet_count": 16,
+      "references": {
+        "group_reference_by_detector": {
+          "aminer": 792,
+          "suricata": 18,
+          "wazuh": 3002
+        },
+        "group_reference_count": 3812,
+        "group_reference_phases": [
+          "cracking",
+          "dirb",
+          "privilege_escalation",
+          "service_scans",
+          "wpscan"
+        ],
+        "record_reference_count": 434699,
+        "window_within_observed_time_range": true
+      },
+      "reserve_packet_count": 0
+    }
+  },
+  "cross_scenario_payload_duplicates": 0,
+  "input_sha256": {
+    "ait_ads.zip": "9f0595c4ebe56ac9223763881f55369dd4f249a8108064e4ae108eb3309aeeb9",
+    "alerts_csv.zip": "2bf1a81527a3fe15d92079a7834c9d77c5305546e15569657d2097d6294825c3",
+    "labels.csv": "633e09b42772eabbbe5b48598220860eead60b7352efb01973fc45a5034290c0"
+  },
+  "payload_prefilter_keys": 374,
+  "suricata_endpoint_coverage": {
+    "fox": {
+      "suricata_rows": 11084,
+      "valid_endpoint_pairs": 11084
+    },
+    "harrison": {
+      "suricata_rows": 67384,
+      "valid_endpoint_pairs": 67384
+    },
+    "russellmitchell": {
+      "suricata_rows": 9186,
+      "valid_endpoint_pairs": 9186
+    },
+    "santos": {
+      "suricata_rows": 44112,
+      "valid_endpoint_pairs": 44112
+    },
+    "shaw": {
+      "suricata_rows": 16692,
+      "valid_endpoint_pairs": 16692
+    },
+    "wardbeck": {
+      "suricata_rows": 24510,
+      "valid_endpoint_pairs": 24510
+    },
+    "wheeler": {
+      "suricata_rows": 68629,
+      "valid_endpoint_pairs": 68629
+    },
+    "wilson": {
+      "suricata_rows": 65038,
+      "valid_endpoint_pairs": 65038
+    }
+  },
+  "with_reserve_negative_support": {
+    "minimum_negative_groups": 58,
+    "minimum_negative_records": 66,
+    "minimum_scenarios_with_negatives": 6,
+    "partitions_below_group_floor": 0,
+    "per_scenario": {
+      "fox": {
+        "evidence_types": {
+          "clamav_update": 10
+        },
+        "groups": 10,
+        "records": 11
+      },
+      "harrison": {
+        "evidence_types": {
+          "clamav_update": 3,
+          "documented_other_case": 12,
+          "ubuntu_package_request": 3
+        },
+        "groups": 18,
+        "records": 19
+      },
+      "russellmitchell": {
+        "evidence_types": {
+          "clamav_update": 11
+        },
+        "groups": 11,
+        "records": 13
+      },
+      "santos": {
+        "evidence_types": {
+          "clamav_update": 10
+        },
+        "groups": 10,
+        "records": 11
+      },
+      "shaw": {
+        "evidence_types": {
+          "clamav_update": 8
+        },
+        "groups": 8,
+        "records": 9
+      },
+      "wardbeck": {
+        "evidence_types": {
+          "clamav_update": 11
+        },
+        "groups": 11,
+        "records": 13
+      },
+      "wheeler": {
+        "evidence_types": {
+          "clamav_update": 8
+        },
+        "groups": 8,
+        "records": 9
+      },
+      "wilson": {
+        "evidence_types": {
+          "clamav_update": 10,
+          "ubuntu_package_request": 2
+        },
+        "groups": 12,
+        "records": 14
+      }
+    },
+    "six_scenario_fit_partitions": [
+      {
+        "excluded_scenarios": [
+          "fox",
+          "harrison"
+        ],
+        "negative_groups": 60,
+        "negative_records": 69,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "fox",
+          "russellmitchell"
+        ],
+        "negative_groups": 67,
+        "negative_records": 75,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "fox",
+          "santos"
+        ],
+        "negative_groups": 68,
+        "negative_records": 77,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "fox",
+          "shaw"
+        ],
+        "negative_groups": 70,
+        "negative_records": 79,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "fox",
+          "wardbeck"
+        ],
+        "negative_groups": 67,
+        "negative_records": 75,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "fox",
+          "wheeler"
+        ],
+        "negative_groups": 70,
+        "negative_records": 79,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "fox",
+          "wilson"
+        ],
+        "negative_groups": 66,
+        "negative_records": 74,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "harrison",
+          "russellmitchell"
+        ],
+        "negative_groups": 59,
+        "negative_records": 67,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "harrison",
+          "santos"
+        ],
+        "negative_groups": 60,
+        "negative_records": 69,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "harrison",
+          "shaw"
+        ],
+        "negative_groups": 62,
+        "negative_records": 71,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "harrison",
+          "wardbeck"
+        ],
+        "negative_groups": 59,
+        "negative_records": 67,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "harrison",
+          "wheeler"
+        ],
+        "negative_groups": 62,
+        "negative_records": 71,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "harrison",
+          "wilson"
+        ],
+        "negative_groups": 58,
+        "negative_records": 66,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "russellmitchell",
+          "santos"
+        ],
+        "negative_groups": 67,
+        "negative_records": 75,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "russellmitchell",
+          "shaw"
+        ],
+        "negative_groups": 69,
+        "negative_records": 77,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "russellmitchell",
+          "wardbeck"
+        ],
+        "negative_groups": 66,
+        "negative_records": 73,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "russellmitchell",
+          "wheeler"
+        ],
+        "negative_groups": 69,
+        "negative_records": 77,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "russellmitchell",
+          "wilson"
+        ],
+        "negative_groups": 65,
+        "negative_records": 72,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "santos",
+          "shaw"
+        ],
+        "negative_groups": 70,
+        "negative_records": 79,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "santos",
+          "wardbeck"
+        ],
+        "negative_groups": 67,
+        "negative_records": 75,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "santos",
+          "wheeler"
+        ],
+        "negative_groups": 70,
+        "negative_records": 79,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "santos",
+          "wilson"
+        ],
+        "negative_groups": 66,
+        "negative_records": 74,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "shaw",
+          "wardbeck"
+        ],
+        "negative_groups": 69,
+        "negative_records": 77,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "shaw",
+          "wheeler"
+        ],
+        "negative_groups": 72,
+        "negative_records": 81,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "shaw",
+          "wilson"
+        ],
+        "negative_groups": 68,
+        "negative_records": 76,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "wardbeck",
+          "wheeler"
+        ],
+        "negative_groups": 69,
+        "negative_records": 77,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "wardbeck",
+          "wilson"
+        ],
+        "negative_groups": 65,
+        "negative_records": 72,
+        "scenarios_with_negatives": 6
+      },
+      {
+        "excluded_scenarios": [
+          "wheeler",
+          "wilson"
+        ],
+        "negative_groups": 68,
+        "negative_records": 76,
+        "scenarios_with_negatives": 6
+      }
+    ]
+  }
+}
