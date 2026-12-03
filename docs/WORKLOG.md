@@ -94,3 +94,11 @@
 - **Files changed.** `.gitignore`, `README.md`, `docs/CONTEXT.md`, `docs/RESEARCH.md`, `sources/README.md`, and this worklog. The initial snapshot also includes the previously written documents and experiment records.
 - **Evidence and limits.** The tracked audit output contains aggregate measures, source hashes, and spot-check locators. Dataset archives and raw alerts stay outside Git. This session concerns the local repository.
 - **Next.** Review D015 before Step 6.
+
+## 2026-12-03 — Configure the GitHub remote
+
+- **Objective.** Create a GitHub repository, configure `origin`, and push `main`.
+- **Work performed.** Verified the local initial commit, completed browser-based GitHub authorization, created a private GitHub repository, and configured its HTTPS URL as `origin`.
+- **Files changed.** This worklog.
+- **Evidence and limits.** The first push targets `origin/main` and includes the research snapshot at `92c4a14`. [GitHub repository](https://github.com/timefliesidont/AI_SOC)
+- **Next.** Verify the pushed branch against local `main`. The project roadmap still calls for review of D015 before Step 6.
