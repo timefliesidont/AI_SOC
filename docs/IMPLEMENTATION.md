@@ -1,6 +1,6 @@
 # Implementation plan — Incident evidence reconstruction
 
-2026-12-04 · D021 is approved. Step 8 verified M0 and M1. The user authorized continued execution from M2 with per-milestone verification, documentation and local commits. [Decisions](DECISIONS.md) · [Roadmap](ROADMAP.md) · [M1 evidence](../experiments/2026-12-04-m1-ait-snapshot/README.md)
+2026-12-04 · D021 is approved. Step 8 verified M0–M2. The user authorized continued execution with per-milestone verification, documentation and local commits. [Decisions](DECISIONS.md) · [Roadmap](ROADMAP.md) · [M2 evidence](../experiments/2026-12-04-m2-baseline/README.md)
 
 ## 1. Scope and completion
 
@@ -95,7 +95,7 @@ M0 resolved the planned pins without changes. The base runtime and optional grou
 
 Estimated focused effort assumes one developer, the current AIT archives, and the approved scope. Estimates exclude long-running jobs and reviewer scheduling. Start integration from fixtures, then verify one real archive case before running the complete benchmark.
 
-**Execution status.** M0 passed and was committed as `51b4016` on 2026-12-04. M1 passed on the same date. Its snapshot includes 2,655,821 observations, with 16 of 16 preflight anchors verified against the original ZIP. M2 awaits review. [M0 record](../experiments/2026-12-04-m0-environment-contracts/README.md) · [M1 record](../experiments/2026-12-04-m1-ait-snapshot/README.md)
+**Execution status.** M0 was committed as `51b4016` and M1 as `161894c` on 2026-12-04. M2 replayed `fox-later` with all sources and with AMiner withheld, filling 20 slots in both runs. M3 is next. [M0 record](../experiments/2026-12-04-m0-environment-contracts/README.md) · [M1 record](../experiments/2026-12-04-m1-ait-snapshot/README.md) · [M2 record](../experiments/2026-12-04-m2-baseline/README.md)
 
 | Milestone | Depends on | Output and acceptance | Effort / complexity |
 |---|---|---|---|

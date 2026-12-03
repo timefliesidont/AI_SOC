@@ -1,0 +1,205 @@
+"""Mask-first replay over an immutable evidence snapshot."""
+
+import hashlib
+import json
+import re
+from collections.abc import Iterable, Iterator
+from dataclasses import asdict, dataclass
+from heapq import nsmallest
+from itertools import chain, groupby
+from operator import itemgetter
+from pathlib import Path
+from time import perf_counter
+from uuid import uuid4
+
+from ai_soc.contracts import GROUP_POLICY, RECORD_POLICY, SCHEMA_VERSION, canonical_json, fingerprint
+from ai_soc.contracts import require_schema_version, review_unit_id
+from ai_soc.evidence import DETECTORS, EvidenceRepository, ObservedAlert
+from ai_soc.ranking import BASELINES, baseline_key
+
+REVIEW_POLICIES = (GROUP_POLICY, RECORD_POLICY)
+ALL_ARCHIVED = "all_archived"
+WITHHOLD_DETECTOR = "withhold_detector"
+
+
+class ReplayError(ValueError):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+@dataclass(frozen=True, slots=True)
+class CasePreset:
+    case_id: str
+    snapshot_id: str
+    scenario_id: str
+    anchor_record_id: str
+    window_start_s: int
+    window_end_s: int
+    budget_k: int
+    review_unit_policy_id: str
+
+    def __post_init__(self) -> None:
+        for name in (self.case_id, self.scenario_id):
+            if not isinstance(name, str) or re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name) is None:
+                raise ReplayError("invalid_case", "Invalid case or scenario ID")
+        for digest in (self.snapshot_id, self.anchor_record_id):
+            if not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+                raise ReplayError("invalid_case", "Snapshot and anchor IDs must be SHA-256 digests")
+        if any(type(bound) is not int for bound in (self.window_start_s, self.window_end_s)) or (
+            not -(2**63) <= self.window_start_s < self.window_end_s < 2**63
+        ):
+            raise ReplayError("invalid_case", "Case window must be an ordered half-open integer interval")
+        if type(self.budget_k) is not int or not 1 <= self.budget_k <= 50:
+            raise ReplayError("invalid_case", "Case budget must be an integer from 1 through 50")
+        if self.review_unit_policy_id not in REVIEW_POLICIES:
+            raise ReplayError("invalid_case", "Unknown review unit policy")
+
+
+def load_cases(path: Path) -> dict[str, CasePreset]:
+    try:
+        catalog = json.loads(path.read_bytes())
+        require_schema_version(catalog["schema_version"])
+        if not isinstance(catalog["cases"], list):
+            raise ValueError("cases must be an array")
+        cases = {}
+        for fields in catalog["cases"]:
+            case = CasePreset(**fields)
+            if case.case_id in cases:
+                raise ValueError(f"Duplicate case ID: {case.case_id!r}")
+            cases[case.case_id] = case
+        return cases
+    except (KeyError, TypeError, ValueError) as error:
+        raise ReplayError("invalid_catalog", f"Invalid case catalog: {error}") from error
+
+
+@dataclass(frozen=True, slots=True)
+class ReplayRequest:
+    case: CasePreset
+    method: str
+    condition: str
+    detector: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.method not in BASELINES:
+            raise ReplayError("invalid_method", f"Unsupported ranking method: {self.method!r}")
+        if self.condition == ALL_ARCHIVED and self.detector is None:
+            return
+        if self.condition == WITHHOLD_DETECTOR and self.detector in DETECTORS:
+            return
+        raise ReplayError("invalid_condition", "Use all archived sources or withhold one named detector")
+
+
+@dataclass(frozen=True, slots=True)
+class ReviewUnit:
+    unit_id: str
+    representative: ObservedAlert
+    member_ids: tuple[str, ...]
+
+
+def unit_id(record: ObservedAlert, policy: str) -> str:
+    return review_unit_id(
+        policy_id=policy, record_id=record.record_id, scenario_id=record.scenario_id,
+        event_time_s=record.event_time_s, detector=record.detector, reporting_host=record.reporting_host,
+        reporting_ip=record.reporting_ip, signature=record.signature,
+    )
+
+
+def build_units(records: Iterable[ObservedAlert], anchor: ObservedAlert, policy: str) -> Iterator[ReviewUnit]:
+    """Yield permitted units in recorded-time and unit-ID order from a time-ordered stream."""
+    anchor_id = unit_id(anchor, policy)
+    for _, observations in groupby(records, key=lambda record: record.event_time_s):
+        groups = {}
+        for record in observations:
+            identity = unit_id(record, policy)
+            if identity != anchor_id:
+                groups.setdefault(identity, []).append(record)
+        for identity, members in sorted(groups.items()):
+            members.sort(key=lambda record: record.record_id)
+            yield ReviewUnit(identity, members[0], tuple(record.record_id for record in members))
+
+
+def _run_header(request: ReplayRequest) -> dict:
+    case = asdict(request.case)
+    return {
+        "schema_version": SCHEMA_VERSION, "run_id": uuid4().hex,
+        "snapshot_id": request.case.snapshot_id, "case": case, "case_fingerprint": fingerprint(case),
+        "method": request.method, "condition": request.condition, "withheld_detector": request.detector,
+        "scorer_id": None, "feature_schema_id": None,
+    }
+
+
+def failed_run(request: ReplayRequest, code: str, message: str, elapsed_s: float) -> dict:
+    return _run_header(request) | {
+        "status": "failed", "reason": {"code": code, "message": message}, "elapsed_s": elapsed_s,
+        "config_fingerprint": None, "candidate_membership_sha256": None,
+        "candidate_count": None, "candidate_member_count": None, "selected_count": 0,
+        "evidence_status": None, "anchor": None, "ranked": [], "timeline": [],
+    }
+
+
+class ReplayEngine:
+    def __init__(self, repository: EvidenceRepository) -> None:
+        self.repository = repository
+
+    def run(self, request: ReplayRequest) -> dict:
+        started = perf_counter()
+        case = request.case
+        if self.repository.snapshot_id != case.snapshot_id:
+            raise ReplayError("snapshot_mismatch", "The case belongs to another snapshot")
+        try:
+            anchor = self.repository.get_anchor(case.anchor_record_id)
+        except LookupError as error:
+            raise ReplayError("anchor_unavailable", str(error)) from error
+        bounds = case.window_start_s, case.window_end_s
+        if anchor.scenario_id != case.scenario_id or not bounds[0] <= anchor.event_time_s < bounds[1]:
+            raise ReplayError("invalid_case", "The supplied anchor is outside the case scenario or window")
+
+        visible = DETECTORS - {request.detector}
+        observations = self.repository.iter_observations(case.scenario_id, bounds, visible)
+        units = build_units(observations, anchor, case.review_unit_policy_id)
+        membership = hashlib.sha256()
+        candidate_count = 0
+        candidate_member_count = 0
+
+        def scored_units():
+            nonlocal candidate_count, candidate_member_count
+            for unit in units:
+                membership.update(canonical_json([unit.unit_id, unit.member_ids]) + b"\n")
+                candidate_count += 1
+                candidate_member_count += len(unit.member_ids)
+                yield baseline_key(request.method, anchor, unit.representative, unit.unit_id), unit
+
+        selected = nsmallest(case.budget_k, scored_units(), key=itemgetter(0))
+        selected_ids = chain((anchor.record_id,), *(unit.member_ids for _, unit in selected))
+        try:
+            locators = self.repository.read_locators(selected_ids)
+        except LookupError as error:
+            raise ReplayError("source_unavailable", str(error)) from error
+        ranked = []
+        for rank, (rank_key, unit) in enumerate(selected, 1):
+            observation = unit.representative
+            ranked.append({
+                "unit_id": unit.unit_id, "rank": rank, "observation": asdict(observation),
+                "locator": asdict(locators[observation.record_id]), "member_count": len(unit.member_ids),
+                "members": [{"record_id": member, "locator": asdict(locators[member])}
+                            for member in unit.member_ids],
+                "rank_key": list(rank_key),
+            })
+        chronological = sorted(ranked, key=lambda entry: (
+            entry["observation"]["event_time_s"], entry["rank"], entry["unit_id"],
+        ))
+        header = _run_header(request)
+        membership_sha256 = membership.hexdigest()
+        signature = {key: value for key, value in header.items() if key != "run_id"}
+        signature["candidate_membership_sha256"] = membership_sha256
+        status = "empty" if not selected else "underfilled" if len(selected) < case.budget_k else "filled"
+        return header | {
+            "status": "success", "reason": None, "elapsed_s": perf_counter() - started,
+            "config_fingerprint": fingerprint(signature), "candidate_membership_sha256": membership_sha256,
+            "candidate_count": candidate_count, "candidate_member_count": candidate_member_count,
+            "selected_count": len(selected), "evidence_status": status,
+            "anchor": {"observation": asdict(anchor), "locator": asdict(locators[anchor.record_id]),
+                       "from_withheld_detector": anchor.detector == request.detector},
+            "ranked": ranked, "timeline": [entry["rank"] for entry in chronological],
+        }

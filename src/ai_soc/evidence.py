@@ -2,7 +2,7 @@
 
 import json
 import sqlite3
-from collections.abc import Iterator, Set
+from collections.abc import Iterable, Iterator, Set
 from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
@@ -117,8 +117,25 @@ class EvidenceRepository:
         if row is None:
             raise LookupError(f"Unknown raw record: {record_id!r}")
         member, line, payload_hash, payload = row
+        locator = self._checked_locator(record_id, member, line, payload_hash)
+        locator.verify_payload(payload)
+        return RawRecord(record_id, locator, payload)
+
+    def read_locators(self, record_ids: Iterable[str]) -> dict[str, SourceLocator]:
+        locators = {}
+        with closing(self._connect()) as database:
+            for record_id in record_ids:
+                row = database.execute(
+                    "SELECT member, line, raw_line_sha256 FROM raw_records WHERE record_id = ?",
+                    (record_id,),
+                ).fetchone()
+                if row is None:
+                    raise LookupError(f"Unknown raw record: {record_id!r}")
+                locators[record_id] = self._checked_locator(record_id, *row)
+        return locators
+
+    def _checked_locator(self, record_id: str, member: str, line: int, payload_hash: str) -> SourceLocator:
         locator = SourceLocator(self._archive_hash, member, line, payload_hash)
         if locator.record_id != record_id:
             raise ValueError("Source locator does not match record ID")
-        locator.verify_payload(payload)
-        return RawRecord(record_id, locator, payload)
+        return locator

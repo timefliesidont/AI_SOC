@@ -1,6 +1,6 @@
 # Low-level design — Incident evidence reconstruction
 
-2026-12-04 · Step 5 contracts, Step 6 evaluation traceability and the Step 7 implementation plan are approved. Version `1` below names the initial implementation contracts. M0 implemented and tested the source, snapshot and review-unit identities. M1 implemented and verified the snapshot importer and evidence repository. The replay engine follows in M2. [PRD](PRD.md) · [HLD](HLD.md) · [D015](DECISIONS.md#d015--replay-and-artifact-contracts--accepted-2026-12-04) · [Milestones](IMPLEMENTATION.md)
+2026-12-04 · Step 5 contracts, Step 6 evaluation traceability and the Step 7 implementation plan are approved. Version `1` below names the initial implementation contracts. M0 established the versioned identities, M1 verified the snapshot, and M2 verified the shared baseline replay. [PRD](PRD.md) · [HLD](HLD.md) · [D015](DECISIONS.md#d015--replay-and-artifact-contracts--accepted-2026-12-04) · [Milestones](IMPLEMENTATION.md)
 
 ## Evidence snapshot and identity
 
@@ -29,6 +29,8 @@ The offline importer scans the audited normalized export and the raw members in 
 | Comparison export | `schema_version`, `comparison_id`, resolved case, and the expected four keys by method and condition. Include validated run manifests/results and per-run status. A partial comparison may be saved for diagnosis. Formal scoring requires four compatible successful runs. Metrics and reference versions belong to the offline evaluation output. |
 
 Durable run IDs identify executions. Repeating the same configuration may create a new run ID. A separate configuration fingerprint captures what was replayed, excluding generated IDs and timings. Time sensitivity, record eligibility and budget selections use the frozen case preset in formal comparisons. Exact window and budget values belong to Step 6.
+
+M2 streams observations after SQL visibility filtering and accumulates groups for one recorded second at a time. The membership digest hashes newline-terminated canonical JSON arrays `[unit_id, sorted_member_ids]`, ordered by event second and then unit ID. The engine retains at most the configured number of ranked units after each step of heap selection. The selected entries store all member locators. `timeline` lists the corresponding one-based ranks in chronological order. The CLI publishes each JSON run using a private staged file and rename. [Replay engine](../src/ai_soc/replay.py) · [M2 evidence](../experiments/2026-12-04-m2-baseline/README.md)
 
 ## Replay and ranking interfaces
 

@@ -1,0 +1,6 @@
+Verified 2,655,821 observations, raw records and label rows, plus 79 phase windows
+Both endpoint fields present in 306,635 Suricata observations
+.16 anchors matched original archive bytes, locator metadata and raw seconds
+.Verified both real baseline conditions, deterministic replay and 4,172 selected citations
+..........................................
+44 passed in 47.65s

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "case_id": "fox-later",
+      "snapshot_id": "6c8b8c110c98669d33a29518647fa31473d6eb81dec6ed079d97cfeb021ea626",
+      "scenario_id": "fox",
+      "anchor_record_id": "b1c02f2138f98714653c58bd2b788e63bff3c33acdb1c70986459868d179df1f",
+      "window_start_s": 1642505905,
+      "window_end_s": 1642513105,
+      "budget_k": 20,
+      "review_unit_policy_id": "second-signature-v1"
+    }
+  ]
+}

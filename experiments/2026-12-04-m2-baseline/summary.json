@@ -1,0 +1,38 @@
+{
+  "all_archived": {
+    "anchor_from_withheld_detector": false,
+    "candidate_count": 4286,
+    "candidate_member_count": 421723,
+    "candidate_membership_sha256": "5bf9bb39e6961d6854ddb0ed3207b00286f89b94bcee268dc6d1c79da1c0709c",
+    "case_fingerprint": "160a1d870c7d3a00de80a45bc5aa4be3169adb21d0c03bb81e4d0fe426c60620",
+    "condition": "all_archived",
+    "config_fingerprint": "775ea74134d16278c31b89c8f030ddb10d2c4069f335b80f0b4d9927d375b7eb",
+    "elapsed_s": 3.6486562909558415,
+    "evidence_status": "filled",
+    "run_id": "59c8110d5f7f43aa924ecc7c0320b068",
+    "schema_version": 1,
+    "selected_count": 20,
+    "selected_member_count": 1724,
+    "snapshot_id": "6c8b8c110c98669d33a29518647fa31473d6eb81dec6ed079d97cfeb021ea626",
+    "status": "success",
+    "withheld_detector": null
+  },
+  "aminer_withheld": {
+    "anchor_from_withheld_detector": true,
+    "candidate_count": 3445,
+    "candidate_member_count": 412319,
+    "candidate_membership_sha256": "3eef8597f610237c5ff6d91294b9d698ec3513124c0762a4a637cb40344f23ef",
+    "case_fingerprint": "160a1d870c7d3a00de80a45bc5aa4be3169adb21d0c03bb81e4d0fe426c60620",
+    "condition": "withhold_detector",
+    "config_fingerprint": "ab0c3ae1e04ec24390f522d6b8e090a872d521bd1ff3e41c260dc4984ad42556",
+    "elapsed_s": 3.6075235418975353,
+    "evidence_status": "filled",
+    "run_id": "00362b6c9f244281a1cb12edeec311a3",
+    "schema_version": 1,
+    "selected_count": 20,
+    "selected_member_count": 2448,
+    "snapshot_id": "6c8b8c110c98669d33a29518647fa31473d6eb81dec6ed079d97cfeb021ea626",
+    "status": "success",
+    "withheld_detector": "aminer"
+  }
+}
