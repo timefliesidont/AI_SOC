@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "src/ai_soc/web/templates/index.html"
+        ],
+        "createdAt": "2026-12-03T20:16:02.923Z",
+        "reason": "Agent: The static detector cannot resolve the Jinja stylesheet URL. The loaded CSS styles h1 at 2.75rem on desktop and 2.1rem on mobile, versus 1rem base text, and both layouts were verified in the live browser."
+      }
+    ]
+  }
+}
