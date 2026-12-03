@@ -153,3 +153,11 @@
 - **Files changed.** `configs/baseline_smoke_v1.json`, `src/ai_soc/{__main__,artifacts,evidence,ranking,replay}.py`, the M2 tests and experiment record, `README.md`, and `docs/{CONTEXT,IMPLEMENTATION,LLD,REPORT_NOTES,ROADMAP,WORKLOG}.md`.
 - **Evidence.** All 44 tests passed in 47.65 s, including three real AIT tests. The two runs returned 20 slots each from 4,286 and 3,445 eligible units. All 4,172 selected source citations resolved. A fresh run reproduced the full-source ranks and fingerprints. An empty valid fixture and a missing-input failure returned distinct status. [M2 replay and console evidence](../experiments/2026-12-04-m2-baseline/README.md)
 - **Limits and next step.** The smoke run used one preflight case and took no relevance measurements. Start M3 case/reference preparation and preserve the approved review and fit gates.
+
+## 2026-12-04 — Independent M4 baseline browser checkpoint
+
+- **Objective.** Verify the local browser investigation against the shared replay engine while formal M3 review is pending.
+- **Work performed.** Added the loopback Flask and same-origin request boundary, native case controls, chronological timeline, export and paged source inspector. Exercised keyboard submission, detector withholding, exact source lookup and the final page of group members in the real browser. Kept M4's commit isolated from unadjudicated M3 work.
+- **Files changed.** `src/ai_soc/web/`, the `serve` entry in `src/ai_soc/__main__.py`, M4 integration and acceptance tests, the M4 verification record and the relevant product, design, decision and milestone documents.
+- **Evidence and limitations.** The isolated M2 plus M4 tree passed 48 tests in 70.27 s. A saved AMiner-withheld browser replay matched the actual CLI artifact on ranks, timeline, anchor and fingerprints. Browser inspection worked at 1440 and 390 px widths. The static detector could not resolve the Jinja stylesheet link; rendered typography was checked in the browser. [M4 runbook and transcript](../experiments/2026-12-04-m4-browser/README.md)
+- **Next.** Commit M4 and pause at the user's request. The M3 pre-fit review is still the dependency for learned fitting. No human judgments or independent review are claimed for the prepared packets.

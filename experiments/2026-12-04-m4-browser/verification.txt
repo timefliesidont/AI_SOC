@@ -1,0 +1,11 @@
+Verified 2,655,821 observations, raw records and label rows, plus 79 phase windows
+Both endpoint fields present in 306,635 Suricata observations
+.16 anchors matched original archive bytes, locator metadata and raw seconds
+.Real browser and CLI engine matched ranks, chronology and source provenance
+.Verified both real baseline conditions, deterministic replay and 4,172 selected citations
+.............................................
+48 passed in 70.27s (0:01:10)
+Saved real browser run matched M2 masked CLI JSON on ranks, chronology, anchor and fingerprints.
+Browser keyboard submission showed 20 of 20 slots; AMiner anchor stayed visible.
+Source inspector opened fox_wazuh.json line 444444; group page 2 of 2 showed 3 of 27 members.
+Viewport width 390 px; document width 390 px; 20 timeline rows.

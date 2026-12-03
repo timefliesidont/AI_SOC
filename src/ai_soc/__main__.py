@@ -50,6 +50,12 @@ def main() -> int:
         "--version", action="version", version=f"ai-soc {version('ai-soc')}"
     )
     commands = parser.add_subparsers(dest="command")
+    browser = commands.add_parser("serve", help="Open the loopback investigation browser")
+    browser.add_argument("--bind", default="127.0.0.1")
+    browser.add_argument("--port", type=int, default=5000)
+    browser.add_argument("--config", type=Path, default=Path("configs/baseline_smoke_v1.json"))
+    browser.add_argument("--snapshot-dir", type=Path, default=Path("data/snapshots/ait-ads-v1"))
+    browser.add_argument("--run-dir", type=Path, default=Path("artifacts/replays"))
     data = commands.add_parser("data", help="Verify and import pinned AIT inputs")
     data_commands = data.add_subparsers(dest="action", required=True)
     for action in ("verify", "build"):
@@ -72,6 +78,11 @@ def main() -> int:
         parser.print_help()
         return 0
     try:
+        if options.command == "serve":
+            from ai_soc.web.app import serve
+
+            serve(options.snapshot_dir, options.config, options.run_dir, options.bind, options.port)
+            return 0
         if options.command == "replay":
             return _run_replay(options)
         spec = CorpusSpec.from_path(options.manifest)

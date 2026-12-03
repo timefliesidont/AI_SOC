@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incident replay · AIT-ADS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='replay.css') }}">
+  <script src="{{ url_for('static', filename='replay.js') }}" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <a href="{{ url_for('index') }}" class="brand">Incident replay</a>
+      <span class="archive">AIT-ADS v1 · Archived evidence</span>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="heading">
+      <h1>Evidence timeline</h1>
+      <p>Reconstruct an incident from a supplied alert and a fixed review budget.</p>
+    </div>
+    {% if case %}
+    <form class="controls" method="post" action="{{ url_for('index') }}" data-replay-form>
+      <label>Case
+        <select name="case_id">
+          {% for identity in cases %}<option value="{{ identity }}"{% if identity == case.case_id %} selected{% endif %}>{{ identity }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Ranking method
+        <select name="method">
+          {% for identity, name in method_names.items() %}<option value="{{ identity }}"{% if result and result.method == identity %} selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Detector availability
+        <select name="withhold">
+          <option value="">All archived detectors</option>
+          {% for identity, name in detector_names.items() %}<option value="{{ identity }}"{% if result and result.withheld_detector == identity %} selected{% endif %}>{{ name }} withheld</option>{% endfor %}
+        </select>
+      </label>
+      <button type="submit">Run replay</button>
+    </form>
+    <p class="notice error" role="alert"{% if not message %} hidden{% endif %}>{{ message or '' }}</p>
+    <section class="anchor" aria-labelledby="anchor-label">
+      <div class="anchor-lead">
+        <h2 id="anchor-label">Supplied anchor</h2>
+        {% if anchor %}
+        <strong>{{ anchor.description }}</strong>
+        <p>{{ detector_names[anchor.detector] }} <span aria-hidden="true">·</span> {{ anchor.event_time_s | utc }}</p>
+        {% if result and result.anchor %}
+          <a href="{{ url_for('index', run=result.run_id, record=anchor.record_id, _anchor='source') }}">Inspect anchor</a>
+          {% if result.anchor.from_withheld_detector %}<p class="anchor-note">The supplied anchor remains available under this detector condition.</p>{% endif %}
+        {% endif %}
+        {% else %}<p>Source unavailable</p>{% endif %}
+      </div>
+      <dl class="case-meta">
+        <div><dt>Window start</dt><dd>{{ case.window_start_s | utc }}</dd></div>
+        <div><dt>Window end <small>exclusive</small></dt><dd>{{ case.window_end_s | utc }}</dd></div>
+        <div><dt>Review budget</dt><dd>{{ case.budget_k }} slots</dd></div>
+      </dl>
+    </section>
+    {% endif %}
+    <div class="workbench">
+      <section class="timeline" aria-labelledby="timeline-label">
+        <div class="section-heading">
+          <h2 id="timeline-label">Selected evidence</h2>
+          {% if result %}<a class="export" href="{{ url_for('export', run_id=result.run_id) }}">Export JSON</a>{% endif %}
+        </div>
+        {% if result and result.status == 'success' %}
+          <div class="result-line" role="status">
+            <strong>{{ result.selected_count }} of {{ result.case.budget_k }} slots</strong>
+            <span>{{ '{:,}'.format(result.candidate_count) }} eligible units</span>
+            <span>{{ detector_names[result.withheld_detector] ~ ' withheld' if result.withheld_detector else 'All archived detectors' }}</span>
+          </div>
+          {% if result.evidence_status == 'empty' %}
+            <p class="notice">No eligible evidence in this window. Change detector availability and run again.</p>
+          {% elif result.evidence_status == 'underfilled' %}
+            <p class="notice">The available evidence fills fewer than {{ result.case.budget_k }} slots.</p>
+          {% endif %}
+          {% if timeline %}
+          <div class="timeline-columns" aria-hidden="true"><span>Rank</span><span>Recorded time</span><span>Source record</span></div>
+          <ol class="timeline-rows">
+            {% for entry in timeline %}
+              {% set event = entry.observation %}
+              <li class="timeline-row{% if inspection and entry.rank == inspection_rank %} active{% endif %}">
+                <span class="rank" aria-label="Rank {{ entry.rank }}">{{ '%02d' | format(entry.rank) }}</span>
+                <time class="record-time" datetime="{{ event.event_time_s | utc('%Y-%m-%dT%H:%M:%SZ') }}">{{ event.event_time_s | utc('%H:%M:%S') }}<small>{{ event.event_time_s | utc('%d %b · UTC') }}</small></time>
+                <div class="event-content">
+                  <span class="detector">{{ detector_names[event.detector] }}</span>
+                  <a class="event-link" href="{{ url_for('index', run=result.run_id, record=event.record_id, _anchor='source') }}">{{ event.description }}</a>
+                  <span class="event-meta">{{ entry.member_count }} {{ 'record' if entry.member_count == 1 else 'records' }}<span aria-hidden="true"> · </span>{{ event.reporting_host or event.reporting_ip or 'Reporting host unknown' }}</span>
+                </div>
+              </li>
+            {% endfor %}
+          </ol>
+          {% endif %}
+        {% elif result %}
+          <p class="notice error" role="alert">Replay failed. {{ result.reason.message }}</p>
+        {% else %}
+          <p class="notice">Run a case to see its ranked evidence in recorded-time order.</p>
+        {% endif %}
+      </section>
+      <aside class="inspector" id="source" aria-labelledby="source-label">
+        <h2 id="source-label">Source evidence</h2>
+        {% if inspection %}
+          <p class="source-label">{{ detector_names[inspection.observation.detector] }} · {{ inspection.observation.event_time_s | utc }}</p>
+          <h3>{{ inspection.observation.description }}</h3>
+          <dl class="provenance">
+            <div><dt>Archive record</dt><dd>{{ inspection.locator.member }} · line {{ inspection.locator.line }}</dd></div>
+            <div><dt>Reporting identity</dt><dd>{{ inspection.observation.reporting_host or 'Unknown' }}{% if inspection.observation.reporting_ip %} · {{ inspection.observation.reporting_ip }}{% endif %}</dd></div>
+            {% if inspection.observation.src_ip or inspection.observation.dest_ip %}
+            <div><dt>Observed endpoints</dt><dd>{{ inspection.observation.src_ip or 'Unknown' }} / {{ inspection.observation.dest_ip or 'Unknown' }}</dd></div>
+            {% endif %}
+            <div><dt>Raw line SHA-256</dt><dd class="digest">{{ inspection.locator.raw_line_sha256 }}</dd></div>
+          </dl>
+          {% if entry and entry.member_count > 1 %}
+          <details class="members"{% if member_details_open %} open{% endif %}>
+            <summary>{{ entry.member_count }} group members</summary>
+            <ol start="{{ (member_page - 1) * 24 + 1 }}">
+              {% for member in members %}<li><a{% if member.record_id == inspection.observation.record_id %} aria-current="true"{% endif %} href="{{ url_for('index', run=result.run_id, record=member.record_id, page=member_page, _anchor='source') }}">{{ member.locator.member }} · line {{ member.locator.line }}</a></li>{% endfor %}
+            </ol>
+            {% if member_pages > 1 %}<nav class="paging" aria-label="Group member pages">
+              {% if member_page > 1 %}<a href="{{ url_for('index', run=result.run_id, record=inspection.observation.record_id, page=member_page - 1, _anchor='source') }}">Previous</a>{% endif %}
+              <span>{{ member_page }} / {{ member_pages }}</span>
+              {% if member_page < member_pages %}<a href="{{ url_for('index', run=result.run_id, record=inspection.observation.record_id, page=member_page + 1, _anchor='source') }}">Next</a>{% endif %}
+            </nav>{% endif %}
+          </details>
+          {% endif %}
+          <h3 class="raw-label" id="raw-label">Original record</h3>
+          <pre tabindex="0" aria-labelledby="raw-label">{{ inspection.raw_text }}</pre>
+        {% else %}
+          <p>Choose a timeline entry to inspect its archived record and group members.</p>
+        {% endif %}
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

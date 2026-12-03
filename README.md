@@ -4,7 +4,7 @@ This semester research project studies incident evidence reconstruction under in
 
 ## Project status
 
-Step 8 is underway under approved decision D021. M2 delivers a working real-case host-and-time replay with a source-linked timeline and two detector conditions. [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Worklog](docs/WORKLOG.md)
+Step 8 is underway under approved decision D021. The real-case baseline is available through the CLI and local investigation browser. Formal pre-fit review remains a separate gate. [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Worklog](docs/WORKLOG.md)
 
 ## Verify the current milestone
 
@@ -23,6 +23,12 @@ uv run --locked python -m ai_soc replay --case fox-later --method host_time --co
 ```
 
 The M2 runbook covers the paired AMiner withholding replay, expected counts and source checks. [M2 baseline replay](experiments/2026-12-04-m2-baseline/README.md)
+
+```sh
+uv run --locked python -m ai_soc serve --bind 127.0.0.1 --port 5000
+```
+
+Open [the local investigation view](http://127.0.0.1:5000/) to run the baseline and inspect the original source records. [M4 baseline browser](experiments/2026-12-04-m4-browser/README.md)
 
 ## Research and reproduction
 

@@ -1,6 +1,6 @@
 # Implementation plan — Incident evidence reconstruction
 
-2026-12-04 · D021 is approved. Step 8 verified M0–M2. The user authorized continued execution with per-milestone verification, documentation and local commits. [Decisions](DECISIONS.md) · [Roadmap](ROADMAP.md) · [M2 evidence](../experiments/2026-12-04-m2-baseline/README.md)
+2026-12-04 · D021 is approved. Step 8 verified M0–M2 and the independent M4 baseline browser. M3's fit readiness requires adjudication. The user requested a pause at the M4 commit checkpoint. [Decisions](DECISIONS.md) · [Roadmap](ROADMAP.md) · [M4 evidence](../experiments/2026-12-04-m4-browser/README.md)
 
 ## 1. Scope and completion
 
@@ -95,7 +95,7 @@ M0 resolved the planned pins without changes. The base runtime and optional grou
 
 Estimated focused effort assumes one developer, the current AIT archives, and the approved scope. Estimates exclude long-running jobs and reviewer scheduling. Start integration from fixtures, then verify one real archive case before running the complete benchmark.
 
-**Execution status.** M0 was committed as `51b4016` and M1 as `161894c` on 2026-12-04. M2 replayed `fox-later` with all sources and with AMiner withheld, filling 20 slots in both runs. M3 is next. [M0 record](../experiments/2026-12-04-m0-environment-contracts/README.md) · [M1 record](../experiments/2026-12-04-m1-ait-snapshot/README.md) · [M2 record](../experiments/2026-12-04-m2-baseline/README.md)
+**Execution status.** M0 was committed as `51b4016`, M1 as `161894c`, and M2 as `86f2fdc` on 2026-12-04. M3 has a provisional inventory and blinded packets. Its gate is blocked on adjudication and the repeat review. M4 ran the baseline through the browser, matched the CLI engine and verified source inspection. The find-and-fix cycle is paused after M4. [M2 record](../experiments/2026-12-04-m2-baseline/README.md) · [M4 record](../experiments/2026-12-04-m4-browser/README.md)
 
 | Milestone | Depends on | Output and acceptance | Effort / complexity |
 |---|---|---|---|

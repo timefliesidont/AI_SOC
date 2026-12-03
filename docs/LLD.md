@@ -87,6 +87,8 @@ sequenceDiagram
 
 Only loopback requests belong to the intended runtime. Use same-origin requests and validate the request origin for replay actions. Resolve paths from trusted local stores using known IDs. Present the source as text, with HTML escaping and no active links derived from log content. Persist results via staged writes and atomic rename on the same filesystem. Write the comparison after all expected run statuses are known. An orphan staging file or incomplete comparison does not qualify as a successful benchmark result.
 
+M4 serves the two baseline methods with a native form and the shared JSON replay endpoint. The local run export route is `GET /api/v1/runs/{run_id}/export`. The inspection panel uses the run's supplied anchor and selected member IDs as its allowlist, compares the checked locator against the saved citation, and pages group members in sets of 24. The application opens the observation snapshot and reads runtime case presets; research labels remain outside the adapter. [M4 browser page](../experiments/2026-12-04-m4-browser/README.md)
+
 | Fault or condition | Outcome |
 |---|---|
 | Unknown case, invalid request, invalid time range, or unsupported detector | Reject with a stable validation error and a user-readable message. Unknown IDs on lookup receive a not-found response. |
