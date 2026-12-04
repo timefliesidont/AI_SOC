@@ -110,3 +110,8 @@ For each substantive finding add: date, claim, status, source or experiment path
 ## 2026-12-04 — M6 defense workflow
 
 - **Verified prototype.** The four-run comparison on `fox-later` supports both rankers, with all detectors and with AMiner withheld. The fitted model stayed fixed across source conditions. Use the comparison, group-member inspection and JSON export for the defense. The 2,556 cited source records matched the archive bytes. The single-case exercise establishes replay and provenance behavior. [M6 runbook](../experiments/2026-12-04-m6-comparison/README.md)
+
+## 2026-12-04 — M7 documented retrieval checkpoint
+
+- **Measured grouped benchmark.** At 20 slots, the learned ranker averaged +0.63 percentage points of documented full-reference recall with all sources and +0.62 points across the three detector masks. The equal-weight withheld difference was positive in two scenarios and negative in six. Show those scenario-level differences beside the mean and report detector-specific visibility. Use the matched descriptive results to discuss variability across the evaluated scenarios. [M7 results](../experiments/2026-12-04-m7-evaluation/README.md#primary-grouped-benchmark-at-20-slots)
+- **Output review status.** The documented-reference metrics and E6 packet draw are frozen. The D024 repeat agreed on 42 of 42 payload judgments in shared context. E6 verified 13 unrelated case-units in one scenario. Present output counts, coverage and precision bounds under the sparse-evidence fallback. [Evaluation procedure](../experiments/2026-12-04-m7-evaluation/README.md#blinded-output-review)

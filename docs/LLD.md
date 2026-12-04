@@ -112,6 +112,8 @@ M5 uses a portable directory containing only `bundle.json` and `fit.csv`. The bu
 
 The run manifest and snapshot provide the anchor, window, visibility condition, exact selected units, and observed source membership. For each paired comparison, the scorer reads the frozen full reference `R` under the applicable review-unit policy. It derives `O` from qualifying members with observable records after the mask and before method-specific selection, and computes hits `H` from the reviewed top-`k`. Save counts, denominators and reason codes alongside `|O|/|R|`, `|H|/|O|`, and `|H|/|R|`. An empty `R` makes all three rates undefined. An empty `O` with a positive `R` gives zero visibility and zero full-reference recovery, with survivor recovery undefined. No hit can be counted from a withheld record. Unknown and disputed judgments remain distinct from verified unrelated selections. Aggregate by held-out scenario and retain case pairing. [Proposed reference construction and measures](EVALUATION.md)
 
+The batch engine gives all rankers in one replay condition the same independently masked candidate stream. The prediction manifest binds the ranked results to the case and scorer plan. A verification receipt covers the complete matrix, source citations and chronology. The offline assessor requires that receipt and checks documented survivor units and complete selected memberships before scoring. The E6 packet set binds the prediction and assessment digests and keeps its case-unit sampling index local. [M7 evaluation runbook](../experiments/2026-12-04-m7-evaluation/README.md)
+
 ## Verification plan
 
 | Test focus | Planned expected result | PRD check |

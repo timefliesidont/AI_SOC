@@ -1,5 +1,6 @@
 """Observation-only ranking for the archived incident replay."""
 
+from dataclasses import dataclass
 from math import log1p
 
 from ai_soc.contracts import GROUP_POLICY, RECORD_POLICY
@@ -8,12 +9,24 @@ from ai_soc.evidence import ObservedAlert
 BASELINES = ("host_time", "time_only")
 CONTEXT = "logistic_context"
 ABLATION = "logistic_context_ablation"
+SIGNATURE = "signature_only"
 FEATURE_NAMES = (
     "log_abs_dt", "after_anchor", "reporting_match", "reporting_available",
     "endpoint_overlap", "endpoint_available", "same_detector", "same_detector_signature",
 )
 FEATURE_SCHEMAS = {CONTEXT: "context-pair-v1", ABLATION: "context-pair-ablation-v1"}
 LEARNED_VARIANTS = ((GROUP_POLICY, CONTEXT), (GROUP_POLICY, ABLATION), (RECORD_POLICY, CONTEXT))
+
+
+@dataclass(frozen=True)
+class SignatureScorer:
+    artifact_id: str
+    snapshot_id: str
+    prior: float
+    scores: dict[tuple[str, str], float]
+
+    def rank_key(self, anchor, observation: ObservedAlert, identity: str) -> tuple:
+        return -self.scores.get((observation.detector, observation.signature), self.prior), identity
 
 
 def feature_names(method: str) -> tuple[str, ...]:

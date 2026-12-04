@@ -143,3 +143,36 @@ def test_cli_saves_missing_snapshot_as_a_failed_run(demo, tmp_path):
     assert manifest["evidence_status"] is None
     assert manifest["reason"]["code"] == "snapshot_unavailable"
     assert json.loads((output / f"{manifest['run_id']}.json").read_text()) == manifest
+
+
+def test_batch_rankers_share_masked_stream_and_preserve_each_order(demo):
+    from ai_soc.ranking import SIGNATURE, SignatureScorer
+    from ai_soc.research.predictions import stable_run
+
+    repo, case, _, _ = demo
+    engine = ReplayEngine(repo)
+    requests = tuple(ReplayRequest(case, method, WITHHOLD_DETECTOR, "aminer")
+                     for method in ("host_time", "time_only", SIGNATURE))
+    scorer = SignatureScorer("3" * 64, case.snapshot_id, 0.2, {("suricata", "repeat"): 0.9})
+    batch = engine.run_methods(requests, {SIGNATURE: scorer})
+    assert len(repo.queries) == 1
+    assert batch[-1]["ranked"][0]["observation"]["signature"] == "repeat"
+    for request, result in zip(requests, batch, strict=True):
+        assert stable_run(result) == stable_run(engine.run(request, scorer if request.method == SIGNATURE else None))
+
+
+def test_offline_reference_ranks_and_null_denominators():
+    from ai_soc.research.assessment import rank_metrics
+
+    ranked = [{"unit_id": key} for key in ("negative", "positive")]
+    measured = rank_metrics(ranked, {"positive"}, 2, 5)
+    assert measured["full_reference_recall"] == 0.5
+    assert measured["survivor_recall"] == 1
+    assert measured["documented_rr"] == 0.5
+    assert measured["documented_yield"] == 0.2
+    assert measured["returned"] == 2
+    absent = rank_metrics(ranked, {}, 2, 5)
+    assert absent["full_reference_recall"] == 0
+    assert absent["survivor_recall"] is None
+    assert absent["undefined_reasons"]["documented_ndcg"] == "empty_visible_reference"
+    assert rank_metrics([], {}, 0, 5)["documented_rr"] is None

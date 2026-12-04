@@ -18,8 +18,13 @@ from ai_soc.ranking import BASELINES, CONTEXT, FEATURE_SCHEMAS, LEARNED_VARIANTS
 from ai_soc.replay import ALL_ARCHIVED, WITHHOLD_DETECTOR, ReplayError, ReplayRequest, load_cases, replay_result, run_comparison
 from ai_soc.research.folds import audit_duplicates
 from ai_soc.research.fit import fit_bundle
+from ai_soc.research.assessment import score_predictions
+from ai_soc.research.output_review import output_bounds, prepare_output_review
+from ai_soc.research.predictions import plan_predictions, predict, verify_predictions
 from ai_soc.research.references import load_protocol, prepare_cases
-from ai_soc.research.review import import_review, prepare_base_review, prepare_repeat_review, prepare_reserve_review
+from ai_soc.research.review import (
+    INTERVAL_WAIVER_STAGES, import_review, prepare_base_review, prepare_repeat_review, prepare_reserve_review,
+)
 from ai_soc.research.support import check_readiness
 from ai_soc.research.training import TrainingWorkspace, register_scorer, select_c, train_fold
 from ai_soc.scorers import C_GRID
@@ -92,11 +97,14 @@ def _offline_command(options: argparse.Namespace) -> tuple[dict, int]:
                              interval_waiver=options.interval_waiver), 0
     if options.stage == "pre-fit" and options.draft_dir:
         return prepare_base_review(options.snapshot_dir, options.draft_dir, protocol, options.run_dir), 0
-    if options.stage in {"pre-fit-repeat", "pre-fit-reserve-repeat"} and options.packet_dir:
+    if options.stage in {"pre-fit-repeat", "pre-fit-reserve-repeat", "output-only-repeat"} and options.packet_dir:
         return prepare_repeat_review(options.packet_dir, protocol, options.run_dir), 0
     if options.stage == "pre-fit-reserve" and options.draft_dir and options.packet_dir and options.base_check:
         return prepare_reserve_review(options.snapshot_dir, options.draft_dir, protocol, options.run_dir,
                                       options.packet_dir, options.base_check), 0
+    if options.stage == "output-only" and options.draft_dir and options.predictions and options.assessment:
+        return prepare_output_review(options.snapshot_dir, options.draft_dir, protocol, options.predictions,
+                                     options.assessment, options.prior_review or [], options.run_dir), 0
     raise ValueError("Missing draft, first packet set or readiness report required by this review stage")
 
 
@@ -182,17 +190,23 @@ def main() -> int:
     review_commands = review.add_subparsers(dest="action", required=True)
     packets = review_commands.add_parser("prepare", help="Prepare blinded review packets")
     _research_arguments(packets)
-    packets.add_argument("--stage", required=True, choices=("pre-fit", "pre-fit-repeat", "pre-fit-reserve", "pre-fit-reserve-repeat"))
+    packets.add_argument("--stage", required=True, choices=("pre-fit", "pre-fit-repeat", "pre-fit-reserve", "pre-fit-reserve-repeat",
+                                                           "output-only", "output-only-repeat"))
     packets.add_argument("--draft-dir", type=Path)
     packets.add_argument("--packet-dir", type=Path)
     packets.add_argument("--base-check", type=Path)
+    packets.add_argument("--predictions", type=Path)
+    packets.add_argument("--assessment", type=Path)
+    packets.add_argument("--prior-review", type=Path, action="append", nargs=4,
+                         metavar=("PACKETS", "JUDGMENTS", "REPEAT_PACKETS", "REPEAT_JUDGMENTS"))
     packets.add_argument("--run-dir", type=Path, required=True)
     imported = review_commands.add_parser("import", help="Validate an adjudication file against its packet set")
     _research_arguments(imported)
     imported.add_argument("--packet-dir", type=Path, required=True)
     imported.add_argument("--submission", type=Path, required=True)
     imported.add_argument("--initial-judgments", type=Path)
-    imported.add_argument("--interval-waiver", choices=("D022",), help="Record the approved M3 timing deviation")
+    imported.add_argument("--interval-waiver", choices=tuple(INTERVAL_WAIVER_STAGES),
+                          help="Record the approved timing deviation for this repeat stage")
     imported.add_argument("--run-dir", type=Path, required=True)
     folds = commands.add_parser("folds", help="Check scenario partitions and supervised fit readiness")
     folds_commands = folds.add_subparsers(dest="action", required=True)
@@ -231,6 +245,35 @@ def main() -> int:
     _training_inputs(train)
     _training_variant(train, required=False)
 
+    evaluation = commands.add_parser("evaluate", help="Run the locked offline evaluation")
+    actions = evaluation.add_subparsers(dest="action", required=True)
+    plan = actions.add_parser("plan", help="Bind the case catalog and fitted models to the E1–E5 matrix")
+    plan.add_argument("--config", type=Path, default=Path("configs/evaluation_v1.json"))
+    plan.add_argument("--draft-dir", type=Path, default=Path("artifacts/research/m3-pre-fit"))
+    plan.add_argument("--models-dir", type=Path, required=True)
+    plan.add_argument("--output", type=Path, required=True)
+    prediction = actions.add_parser("predict", help="Publish the observation-only prediction matrix")
+    prediction.add_argument("--plan", type=Path, required=True)
+    prediction.add_argument("--models-dir", type=Path, required=True)
+    verification = actions.add_parser("verify-predictions", help="Check replay integrity before opening the references")
+    verification.add_argument("--compare", type=Path)
+    assessment = actions.add_parser("score", help="Score the verified predictions with the frozen held-out reference")
+    assessment.add_argument("--config", type=Path, default=Path("configs/evaluation_v1.json"))
+    assessment.add_argument("--draft-dir", type=Path, default=Path("artifacts/research/m3-pre-fit"))
+    assessment.add_argument("--output", type=Path, required=True)
+    e6 = actions.add_parser("score-output", help="Compute E6 bounds from completed initial and repeat reviews")
+    e6.add_argument("--config", type=Path, default=Path("configs/evaluation_v1.json"))
+    e6.add_argument("--assessment", type=Path, required=True)
+    e6.add_argument("--packet-root", type=Path, required=True)
+    e6.add_argument("--initial-dir", type=Path, required=True)
+    e6.add_argument("--initial", type=Path, required=True)
+    e6.add_argument("--repeat-dir", type=Path, required=True)
+    e6.add_argument("--repeat", type=Path, required=True)
+    e6.add_argument("--output", type=Path, required=True)
+    for task in (prediction, verification, assessment):
+        task.add_argument("--snapshot-dir", type=Path, default=Path("data/snapshots/ait-ads-v1"))
+        task.add_argument("--run-dir", type=Path, required=True)
+
     options = parser.parse_args()
     if options.command is None:
         parser.print_help()
@@ -245,6 +288,26 @@ def main() -> int:
             return _run_replay(options)
         if options.command in ("fit", "model") or (options.command == "folds" and options.action == "prepare"):
             print(json.dumps(_training_command(options), sort_keys=True, indent=2))
+            return 0
+        if options.command == "evaluate":
+            if options.action == "plan":
+                result = plan_predictions(options.draft_dir, load_protocol(options.config), options.models_dir,
+                                          options.output)
+            elif options.action == "predict":
+                result = predict(options.plan, options.snapshot_dir, options.models_dir, options.run_dir)
+            elif options.action == "verify-predictions":
+                result = verify_predictions(options.run_dir, options.snapshot_dir, options.compare)
+            elif options.action == "score":
+                assessment_result = score_predictions(options.run_dir, options.snapshot_dir, options.draft_dir,
+                                                      load_protocol(options.config), options.output)
+                result = {key: assessment_result[key] for key in ("assessment_sha256", "verification_cells")}
+            else:
+                output_result = output_bounds(options.packet_root, options.initial_dir, options.initial,
+                                              options.repeat_dir, options.repeat, options.assessment,
+                                              load_protocol(options.config), options.output)
+                result = {key: output_result[key] for key in ("output_assessment_sha256", "distinct_unrelated_case_units",
+                                                               "scenarios_with_unrelated", "unrelated_comparison_allowed")}
+            print(json.dumps(result, sort_keys=True, indent=2))
             return 0
         if options.command != "data":
             result, status = _offline_command(options)

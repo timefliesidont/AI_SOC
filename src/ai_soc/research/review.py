@@ -17,6 +17,10 @@ from ai_soc.replay import load_cases
 from ai_soc.research.references import sample_key
 
 JUDGMENTS = ("relevant", "unrelated", "unknown")
+INTERVAL_WAIVER_STAGES = {
+    "D022": ("pre-fit-repeat", "pre-fit-reserve-repeat"),
+    "D024": ("output-only-repeat",),
+}
 
 
 def verified_draft(draft: Path, protocol: dict) -> dict:
@@ -90,7 +94,7 @@ def _base_samples(database, case, protocol):
     return [(group, json.loads(members)) for _, group, members in _round_robin(strata, protocol["distractor_cap"])]
 
 
-def _write_packet_set(output, stage, protocol, manifest, packets, index, anchors):
+def _write_packet_set(output, stage, protocol, manifest, packets, index, anchors, binding=None):
     if output.exists():
         raise FileExistsError(f"Review destination already exists: {output}")
     output.mkdir(mode=0o700, parents=True)
@@ -112,6 +116,7 @@ def _write_packet_set(output, stage, protocol, manifest, packets, index, anchors
         "schema_version": SCHEMA_VERSION, "stage": stage, "snapshot_id": manifest["snapshot_id"],
         "draft_case_sha256": manifest["case_catalog_sha256"], "protocol_sha256": manifest["protocol_sha256"],
         "packet_set_sha256": packet_sha256, "packet_count": len(packets), "index": index,
+        **(binding or {}),
     }
     write_json(output / "index.private.json", private)
     return {key: value for key, value in private.items() if key != "index"}
@@ -229,9 +234,10 @@ def _read_packet_set(directory: Path) -> tuple[dict, dict]:
 
 def prepare_repeat_review(first: Path, protocol: dict, output: Path) -> dict:
     public, private = _read_packet_set(first)
-    if private["stage"] not in {"pre-fit", "pre-fit-reserve"} or private["protocol_sha256"] != fingerprint(protocol):
-        raise ValueError("Repeat review requires the corresponding pre-fit packet set")
-    groups = {key: item for key, item in private["index"].items() if item["kind"] in {"distractor-fit", "distractor-reserve"}}
+    if private["stage"] not in {"pre-fit", "pre-fit-reserve", "output-only"} or private["protocol_sha256"] != fingerprint(protocol):
+        raise ValueError("Repeat review requires the corresponding first-pass packet set")
+    groups = {key: item for key, item in private["index"].items()
+              if item["kind"] in {"distractor-fit", "distractor-reserve", "output-review"}}
     batch = sorted(groups, key=lambda key: (sample_key(
         protocol, "review-repeat", groups[key]["case_id"].rsplit("-", 1)[0], groups[key]["case_id"], groups[key]["unit_id"],
     ), key))[:math.ceil(len(groups) * protocol["repeat_fraction"])]
@@ -245,7 +251,8 @@ def prepare_repeat_review(first: Path, protocol: dict, output: Path) -> dict:
     manifest = {"snapshot_id": private["snapshot_id"], "case_catalog_sha256": private["draft_case_sha256"],
                 "protocol_sha256": private["protocol_sha256"]}
     anchors = {case_id: public["case_anchors"][case_id] for case_id in {item["case_id"] for item in packets}}
-    return _write_packet_set(output, private["stage"] + "-repeat", protocol, manifest, packets, index, anchors)
+    binding = {key: private[key] for key in ("prediction_sha256", "assessment_sha256") if key in private}
+    return _write_packet_set(output, private["stage"] + "-repeat", protocol, manifest, packets, index, anchors, binding)
 
 
 def _reviewed_at(value: str) -> datetime:
@@ -284,17 +291,16 @@ def import_review(snapshot: Path, packet_dir: Path, review_file: Path, protocol:
 
     agreement = None
     previous_packets = {}
-    if interval_waiver is not None and (interval_waiver != "D022" or private["stage"] not in {
-        "pre-fit-repeat", "pre-fit-reserve-repeat",
-    }):
-        raise ValueError("D022 authorizes an interval waiver only for M3 repeat reviews")
+    if interval_waiver is not None and private["stage"] not in INTERVAL_WAIVER_STAGES.get(interval_waiver, ()):
+        raise ValueError(f"Interval waiver {interval_waiver} does not apply to {private['stage']}")
     if private["stage"].endswith("-repeat"):
         if initial is None:
             raise ValueError("Repeat review requires the initial imported judgment file")
         previous = json.loads(initial.read_bytes())
         if (previous["stage"] + "-repeat" != private["stage"]
             or previous["draft_case_sha256"] != private["draft_case_sha256"]
-            or previous["protocol_sha256"] != private["protocol_sha256"]):
+            or previous["protocol_sha256"] != private["protocol_sha256"]
+            or any(private.get(key) != previous.get(key) for key in ("prediction_sha256", "assessment_sha256"))):
             raise ValueError("Repeat review does not match the initial import")
         previous_time = _reviewed_at(previous["reviewed_at"])
         if time < previous_time:
@@ -342,6 +348,7 @@ def import_review(snapshot: Path, packet_dir: Path, review_file: Path, protocol:
         agreement["raw_agreement"] = agreement["agreed"] / agreement["total"] if agreement["total"] else None
     result = {key: private[key] for key in ("schema_version", "stage", "snapshot_id", "draft_case_sha256",
                                            "protocol_sha256", "packet_set_sha256")}
+    result |= {key: private[key] for key in ("prediction_sha256", "assessment_sha256") if key in private}
     result |= {"reviewer": reviewer.strip(), "reviewed_at": time.isoformat(), "judgments": judgments,
                "agreement": agreement}
     write_json(output, result)

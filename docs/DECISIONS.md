@@ -200,3 +200,15 @@ For subsequent decisions record date, alternatives, evidence, trade-offs, conseq
 **Context and decision.** The first pre-fit adjudication was completed by Codex. Keeping the original interval would delay same-reviewer completion by 48 hours. An independent reviewer would provide stronger evidence of reproducibility. The user explicitly authorized completing M3 immediately with the same reviewer.
 
 **Scope and consequences.** Waive the interval for the M3 base and, if triggered, reserve repeats. Preserve the 20% draws, new packet IDs, evidence requirements, actual reviewer identity and timestamps, disagreements as unknown, and every fit-support floor. Record elapsed seconds and this decision in each waived import. Report the results as immediate same-AI repeat agreement with risk of carryover from the shared context. The regular interval applies to subsequent review stages. [Evaluation procedure](EVALUATION.md#review-packets-and-freeze-order)
+
+## D023 — E6 reviewer arrangement — Superseded by D024, 2026-12-04
+
+**Context and decision.** The locked output-review draw has 138 initial and 28 repeat packets. The user selected a named Codex first pass with an independent reviewer for the repeat. The fixed rubric, bounded sample, case-specific evidence and agreement requirements in D017 apply.
+
+**Execution.** The Codex first pass is imported. The repeat reviewer receives fresh blinded packets and a blank template. The user superseded the independent repeat arrangement in D024. [M7 output review](../experiments/2026-12-04-m7-evaluation/README.md#blinded-output-review)
+
+## D024 — E6 same-reviewer interval waiver — Accepted, 2026-12-04
+
+**Decision.** The user asked Codex to perform the E6 repeat immediately. This supersedes the reviewer arrangement in D023 for the frozen 28-packet repeat. The decision permits the same reviewer and waives the 48-hour interval for this review only.
+
+**Execution and consequences.** Codex evaluated the blinded repeat packets and checked the source links before importing the repeat. Agreement measures same-reviewer consistency in the same conversation after a short interval. Shared context and evidence tools can inflate it. The frozen predictions, documented reference, packet draw, rubric and unrelated-comparison thresholds continue to govern the results. [E6 reconciliation](../experiments/2026-12-04-m7-evaluation/README.md#e6-reconciliation)
