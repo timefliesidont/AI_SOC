@@ -80,3 +80,69 @@ def test_empty_result_and_missing_snapshot_have_distinct_browser_states(web_case
     failed = client.post("/", data=form, headers=ORIGIN, follow_redirects=True)
     assert b"Replay failed. Missing snapshot input" in failed.data
     assert b"No eligible evidence in this window" not in failed.data
+
+
+def test_comparison_preserves_masks_sources_and_stable_export(web_case, monkeypatch):
+    from ai_soc.ranking import CONTEXT, FEATURE_SCHEMAS
+    from ai_soc.replay import unit_id
+    from ai_soc.research.metrics import recovery_counts
+    from ai_soc.scorers import ContextScorer
+
+    root, catalog, repository, anchor, allowed, hidden, extra = web_case
+    alias = repository.add(allowed.event_time_s, allowed.detector, allowed.signature)
+    model = ContextScorer("a" * 64, repository.snapshot_id, GROUP_POLICY, CONTEXT, FEATURE_SCHEMAS[CONTEXT],
+                          0, 1, (-1, 0, 0, 0, 0, 0, 0, 0), 0)
+    monkeypatch.setattr(browser, "registered_scorer", lambda *_: model)
+    client = browser.create_app(root, catalog, root / "runs", root / "models").test_client()
+    payload = {"case_id": "fixture", "detector": "aminer", "scorer_id": model.artifact_id}
+    first = client.post("/api/v1/comparisons", json=payload, headers=ORIGIN)
+    assert first.status_code == 201
+    comparison = first.get_json()
+    assert [(cell["method"], cell["condition"]) for cell in comparison["runs"]] == [
+        ("host_time", "all_archived"), (CONTEXT, "all_archived"),
+        ("host_time", "withhold_detector"), (CONTEXT, "withhold_detector"),
+    ]
+    assert [cell["scorer_id"] for cell in comparison["runs"]] == [None, model.artifact_id] * 2
+    for a, b in (comparison["runs"][:2], comparison["runs"][2:]):
+        assert a["candidate_membership_sha256"] == b["candidate_membership_sha256"]
+        assert a["ranked"][0]["unit_id"] == b["ranked"][0]["unit_id"] == unit_id(allowed, GROUP_POLICY)
+    for cell in comparison["runs"]:
+        for record in (anchor, allowed, alias):
+            url = f"/api/v1/runs/{cell['run_id']}/records/{record.record_id}"
+            assert client.get(url).status_code == 200
+        assert cell["anchor"]["from_withheld_detector"] == (cell["condition"] == "withhold_detector")
+        assert extra.record_id not in {member["record_id"] for row in cell["ranked"] for member in row["members"]}
+    export = client.get(f"/api/v1/comparisons/{comparison['comparison_id']}/export")
+    assert export.get_json() == comparison
+    repeat = client.post("/api/v1/comparisons", json=payload, headers=ORIGIN).get_json()
+    assert repeat["config_fingerprint"] == comparison["config_fingerprint"]
+    for a, b in zip(comparison["runs"], repeat["runs"]):
+        assert (a["ranked"], a["timeline"]) == (b["ranked"], b["timeline"])
+    page = client.get("/", query_string={"comparison": comparison["comparison_id"],
+                                        "run": comparison["runs"][-1]["run_id"], "record": alias.record_id})
+    assert page.status_code == 200 and b"Method comparison" in page.data
+    assert b"Learned context" in page.data and b"2 group members" in page.data
+
+    # This explicit synthetic reference is available only in the test assessor.
+    full = {unit_id(allowed, GROUP_POLICY), unit_id(hidden, GROUP_POLICY)}
+    visible = {unit_id(allowed, GROUP_POLICY)}
+    ranked = {row["unit_id"] for row in comparison["runs"][-1]["ranked"]}
+    counts = recovery_counts(len(full), len(visible), len(visible & ranked))
+    assert (counts["full_reference_recall"], counts["visibility"], counts["survivor_recall"]) == (0.5, 0.5, 1)
+    assert recovery_counts(2, 0, 0)["undefined_reasons"]["survivor_recall"] == "empty_visible_reference"
+
+
+def test_sparse_comparison_and_missing_scorer_have_distinct_results(web_case):
+    root, catalog, *_ = web_case
+    client = browser.create_app(root, catalog, root / "runs", root / "models").test_client()
+    payload = {"case_id": "empty", "detector": "aminer"}
+    assert client.post("/api/v1/comparisons", json=payload).status_code == 403
+    response = client.post("/api/v1/comparisons", json=payload, headers=ORIGIN)
+    assert response.status_code == 422
+    comparison = response.get_json()
+    assert comparison["status"] == "incomplete"
+    for baseline, learned in (comparison["runs"][:2], comparison["runs"][2:]):
+        assert baseline["status"] == "success" and baseline["evidence_status"] == "empty"
+        assert baseline["anchor"] and baseline["candidate_count"] == 0
+        assert learned["status"] == "failed" and learned["reason"]["code"] == "scorer_unavailable"
+        assert learned["candidate_count"] is None and learned["evidence_status"] is None

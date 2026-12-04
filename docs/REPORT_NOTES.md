@@ -106,3 +106,7 @@ For each substantive finding add: date, claim, status, source or experiment path
 
 - **Training and numeric validation.** Eight nested outer folds produced 192 fit bundles, 528 converged model fits, 504 inner validations and 24 verified outer scorer imports. Use the variant-by-`C` table to document inner selection. Mention the maximum fixed-fixture discrepancy of `2.66e-15` and that one real bundle, scorer and validation reproduced through independent commands. [M5 runbook](../experiments/2026-12-04-m5-portable-ranker/README.md)
 - **Scope of the evidence.** The portable artifact carries one fitted time transform and numeric logistic coefficients. The fit and validation profiles measure a local Apple M1 implementation. Retrieval effectiveness, detector-withholding outcomes and source-review claims require the later assessment. [Evaluation gates](EVALUATION.md#execution-acceptance-criteria)
+
+## 2026-12-04 — M6 defense workflow
+
+- **Verified prototype.** The four-run comparison on `fox-later` supports both rankers, with all detectors and with AMiner withheld. The fitted model stayed fixed across source conditions. Use the comparison, group-member inspection and JSON export for the defense. The 2,556 cited source records matched the archive bytes. The single-case exercise establishes replay and provenance behavior. [M6 runbook](../experiments/2026-12-04-m6-comparison/README.md)

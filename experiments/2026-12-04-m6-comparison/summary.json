@@ -1,0 +1,60 @@
+{
+  "archival_source_route_samples": 12,
+  "browser": {
+    "chromium": "Chrome/158.0.8127.108",
+    "comparison_fingerprint_matched": true,
+    "dimensions": [
+      [
+        1440,
+        900
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "exported_runs": 4,
+    "selected_group_member": true
+  },
+  "case_id": "fox-later",
+  "cells": [
+    {
+      "candidate_count": 4286,
+      "citation_occurrences": 1725,
+      "condition": "all_archived",
+      "elapsed_s": 3.763860958162695,
+      "method": "host_time",
+      "selected_count": 20
+    },
+    {
+      "candidate_count": 4286,
+      "citation_occurrences": 100,
+      "condition": "all_archived",
+      "elapsed_s": 3.0126327080652118,
+      "method": "logistic_context",
+      "selected_count": 20
+    },
+    {
+      "candidate_count": 3445,
+      "citation_occurrences": 2449,
+      "condition": "withhold_detector",
+      "elapsed_s": 3.5542170831467956,
+      "method": "host_time",
+      "selected_count": 20
+    },
+    {
+      "candidate_count": 3445,
+      "citation_occurrences": 1728,
+      "condition": "withhold_detector",
+      "elapsed_s": 2.9495797499548644,
+      "method": "logistic_context",
+      "selected_count": 20
+    }
+  ],
+  "config_fingerprint": "cdde4fe4fce41512b5090e62ed7129c9cd0149487e405a64fb81d66dec8d5f0b",
+  "missing_diagnostic": "scorer_unavailable",
+  "reproductions": 2,
+  "scorer_id": "da4a2888a1522b46b6eba71cb44d93c27177ae2ed68dc28e4d6f7cd7982937ad",
+  "unique_citations_resolved_from_original_archive": 2556,
+  "withheld_detector": "aminer"
+}

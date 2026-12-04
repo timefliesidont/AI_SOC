@@ -89,6 +89,8 @@ Only loopback requests belong to the intended runtime. Use same-origin requests 
 
 M4 serves the two baseline methods with a native form and the shared JSON replay endpoint. The local run export route is `GET /api/v1/runs/{run_id}/export`. The inspection panel uses the run's supplied anchor and selected member IDs as its allowlist, compares the checked locator against the saved citation, and pages group members in sets of 24. The application opens the observation snapshot and reads runtime case presets; research labels remain outside the adapter. [M4 browser page](../experiments/2026-12-04-m4-browser/README.md)
 
+The M6 comparison form and JSON endpoint call the same runner as `compare` in the CLI. A configured model directory resolves the case's outer refit by scenario, review policy and method. The registry checks the recorded split and bundle fingerprints before using the numeric scorer in either source condition. Each comparison export embeds the four runs and preserves baseline siblings when the scorer is unavailable. Verification used the live HTTP form, an isolated Chromium instance and the CLI. [M6 verification](../experiments/2026-12-04-m6-comparison/README.md)
+
 | Fault or condition | Outcome |
 |---|---|
 | Unknown case, invalid request, invalid time range, or unsupported detector | Reject with a stable validation error and a user-readable message. Unknown IDs on lookup receive a not-found response. |

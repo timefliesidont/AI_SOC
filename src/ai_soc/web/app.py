@@ -7,18 +7,18 @@ import sqlite3
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from time import perf_counter
 from urllib.parse import urlsplit
 
 from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
 
-from ai_soc.artifacts import write_json
-from ai_soc.evidence import EvidenceRepository
-from ai_soc.replay import ALL_ARCHIVED, WITHHOLD_DETECTOR, ReplayEngine, ReplayError, ReplayRequest, failed_run
-from ai_soc.replay import load_cases
+from ai_soc.artifacts import save_comparison, write_json
+from ai_soc.evidence import DETECTORS, EvidenceRepository
+from ai_soc.model_registry import registered_scorer
+from ai_soc.ranking import CONTEXT
+from ai_soc.replay import ALL_ARCHIVED, WITHHOLD_DETECTOR, ReplayError, ReplayRequest, load_cases, replay_result, run_comparison
 
 DETECTOR_NAMES = {"aminer": "AMiner", "suricata": "Suricata", "wazuh": "Wazuh"}
-METHOD_NAMES = {"host_time": "Host and time", "time_only": "Time only"}
+METHOD_NAMES = {"host_time": "Host and time", "time_only": "Time only", CONTEXT: "Learned context"}
 MEMBER_PAGE_SIZE = 24
 
 
@@ -46,7 +46,7 @@ def _locator_in_run(run: dict, record_id: str):
     abort(404)
 
 
-def create_app(snapshot_dir: Path, catalog_path: Path, run_dir: Path) -> Flask:
+def create_app(snapshot_dir: Path, catalog_path: Path, run_dir: Path, models_dir: Path | None = None) -> Flask:
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
     app.jinja_env.filters["utc"] = _utc
@@ -81,6 +81,19 @@ def create_app(snapshot_dir: Path, catalog_path: Path, run_dir: Path) -> Flask:
         )
         return response
 
+    def saved_comparison(comparison_id):
+        if re.fullmatch(r"[0-9a-f]{32}", comparison_id) is None:
+            abort(404)
+        try:
+            comparison = json.loads((run_dir / "comparisons" / f"{comparison_id}.json").read_bytes())
+            case = cases[comparison["case"]["case_id"]]
+            if (comparison["comparison_id"] != comparison_id or comparison["schema_version"] != 1
+                or comparison["case"] != asdict(case) or len(comparison["runs"]) != 4):
+                abort(404)
+        except (OSError, ValueError, KeyError, TypeError):
+            abort(404)
+        return comparison
+
     def saved_run(run_id: str) -> dict:
         if re.fullmatch(r"[0-9a-f]{32}", run_id) is None:
             abort(404)
@@ -106,28 +119,54 @@ def create_app(snapshot_dir: Path, catalog_path: Path, run_dir: Path) -> Flask:
         except (LookupError, OSError, ValueError, sqlite3.Error):
             abort(409)
 
-    def run_request(payload: dict) -> dict:
+    def get_case(payload: dict):
         case_id = payload.get("case_id")
         if not isinstance(case_id, str) or case_id not in cases:
             raise ReplayError("unknown_case", "Choose a registered case")
+        return cases[case_id]
+
+    def resolve_inputs(case, method, scorer_id):
+        snapshot_error = ReplayError("snapshot_unavailable", startup_error) if repository is None else None
+        scorer, model_error = None, None
+        if snapshot_error is None and method == CONTEXT:
+            try:
+                scorer = registered_scorer(models_dir, case, method, scorer_id)
+            except ReplayError as error:
+                model_error = error
+        return scorer, snapshot_error, model_error
+
+    def requested_scorer(payload):
+        scorer_id = payload.get("scorer_id")
+        if scorer_id is not None and (not isinstance(scorer_id, str) or re.fullmatch(r"[0-9a-f]{64}", scorer_id) is None):
+            raise ReplayError("invalid_scorer", "Use a registered scorer's SHA-256 ID.")
+        return scorer_id
+
+    def run_request(payload: dict) -> dict:
+        case = get_case(payload)
+        method = payload.get("method")
+        if not isinstance(method, str) or method not in METHOD_NAMES:
+            raise ReplayError("invalid_method", "Choose a ranking method shown in the investigation.")
         detector = payload.get("detector")
         if detector is not None and not isinstance(detector, str):
             raise ReplayError("invalid_condition", "Choose one detector to withhold")
-        replay = ReplayRequest(cases[case_id], payload.get("method"), payload.get("condition"), detector)
-        started = perf_counter()
-        if repository is None:
-            result = failed_run(replay, "snapshot_unavailable", startup_error, perf_counter() - started)
-        else:
-            try:
-                result = ReplayEngine(repository).run(replay)
-            except ReplayError as error:
-                result = failed_run(replay, error.code, str(error), perf_counter() - started)
-            except (OSError, ValueError, sqlite3.Error) as error:
-                result = failed_run(replay, "evidence_unavailable", str(error), perf_counter() - started)
+        replay = ReplayRequest(case, method, payload.get("condition"), detector)
+        scorer, evidence_error, model_error = resolve_inputs(case, replay.method, requested_scorer(payload))
+        result = replay_result(repository, replay, scorer, evidence_error or model_error)
         write_json(run_dir / f"{result['run_id']}.json", result)
         return result
 
-    def investigation(result=None, message=None, recovering=False):
+    def compare_request(payload: dict) -> dict:
+        case = get_case(payload)
+        detector = payload.get("detector")
+        if not isinstance(detector, str) or detector not in DETECTORS:
+            raise ReplayError("invalid_condition", "Choose a detector to withhold for the comparison.")
+        scorer, evidence_error, model_error = resolve_inputs(case, CONTEXT, requested_scorer(payload))
+        comparison = run_comparison(repository, case, detector, scorer,
+                                    snapshot_error=evidence_error, scorer_error=model_error)
+        save_comparison(run_dir, comparison)
+        return comparison
+
+    def investigation(result=None, message=None, recovering=False, comparison=None):
         default_case = next(iter(cases), None)
         case_id = result["case"]["case_id"] if result else (
             default_case if recovering else request.args.get("case", default_case)
@@ -162,6 +201,7 @@ def create_app(snapshot_dir: Path, catalog_path: Path, run_dir: Path) -> Flask:
                 members = entry["members"][start:start + MEMBER_PAGE_SIZE]
         timeline = [result["ranked"][rank - 1] for rank in result["timeline"]] if result else []
         return render_template("index.html", cases=cases, case=case, anchor=anchor, result=result,
+                               comparison=comparison, learned_enabled=models_dir is not None,
                                timeline=timeline, inspection=inspection, entry=entry, members=members,
                                member_page=member_page, member_pages=member_pages,
                                inspection_rank=entry["rank"] if entry else None,
@@ -178,18 +218,44 @@ def create_app(snapshot_dir: Path, catalog_path: Path, run_dir: Path) -> Flask:
                 return investigation(message=str(error)), 400
             return redirect(url_for("index", run=result["run_id"]), code=303)
         run_id = request.args.get("run")
+        comparison_id = request.args.get("comparison")
+        if comparison_id:
+            comparison = saved_comparison(comparison_id)
+            run_id = run_id or comparison["runs"][0]["run_id"]
+            if run_id not in {cell["run_id"] for cell in comparison["runs"]}:
+                abort(404)
+            return investigation(saved_run(run_id), comparison=comparison)
         return investigation(saved_run(run_id) if run_id else None)
+
+    @app.post("/comparisons")
+    def compare_form():
+        try:
+            comparison = compare_request({"case_id": request.form.get("case_id"), "detector": request.form.get("withhold")})
+        except ReplayError as error:
+            return investigation(message=str(error)), 400
+        return redirect(url_for("index", comparison=comparison["comparison_id"]), code=303)
 
     @app.post("/api/v1/replays")
     def api_replay():
         payload = request.get_json(silent=True)
-        if not isinstance(payload, dict) or payload.keys() - {"case_id", "method", "condition", "detector"}:
+        if not isinstance(payload, dict) or payload.keys() - {"case_id", "method", "condition", "detector", "scorer_id"}:
             return jsonify(error={"code": "invalid_request", "message": "Expected a replay request object"}), 400
         try:
             result = run_request(payload)
         except ReplayError as error:
             return jsonify(error={"code": error.code, "message": str(error)}), 400
         return jsonify(result), 201 if result["status"] == "success" else 422
+
+    @app.post("/api/v1/comparisons")
+    def api_comparison():
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict) or payload.keys() - {"case_id", "detector", "scorer_id"}:
+            return jsonify(error={"code": "invalid_request", "message": "Expected a comparison request object"}), 400
+        try:
+            comparison = compare_request(payload)
+        except ReplayError as error:
+            return jsonify(error={"code": error.code, "message": str(error)}), 400
+        return jsonify(comparison), 201 if comparison["status"] == "success" else 422
 
     @app.get("/api/v1/runs/<run_id>/records/<record_id>")
     def api_record(run_id, record_id):
@@ -201,6 +267,12 @@ def create_app(snapshot_dir: Path, catalog_path: Path, run_dir: Path) -> Flask:
         result = saved_run(run_id)
         response = jsonify(result)
         response.headers["Content-Disposition"] = f'attachment; filename="replay-{run_id}.json"'
+        return response
+
+    @app.get("/api/v1/comparisons/<comparison_id>/export")
+    def export_comparison(comparison_id):
+        response = jsonify(saved_comparison(comparison_id))
+        response.headers["Content-Disposition"] = f'attachment; filename="comparison-{comparison_id}.json"'
         return response
 
     @app.errorhandler(404)
@@ -216,7 +288,7 @@ def create_app(snapshot_dir: Path, catalog_path: Path, run_dir: Path) -> Flask:
     return app
 
 
-def serve(snapshot_dir: Path, catalog_path: Path, run_dir: Path, bind: str, port: int) -> None:
+def serve(snapshot_dir: Path, catalog_path: Path, run_dir: Path, bind: str, port: int, models_dir: Path | None = None) -> None:
     if not _loopback(bind):
         raise ValueError("The investigation server must bind to a loopback address")
-    create_app(snapshot_dir, catalog_path, run_dir).run(host=bind, port=port, debug=False, use_reloader=False)
+    create_app(snapshot_dir, catalog_path, run_dir, models_dir).run(host=bind, port=port, debug=False, use_reloader=False)

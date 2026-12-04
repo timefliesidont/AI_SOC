@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+import sqlite3
 from collections.abc import Iterable, Iterator
 from dataclasses import asdict, dataclass
 from heapq import nsmallest
@@ -15,7 +16,8 @@ from uuid import uuid4
 from ai_soc.contracts import GROUP_POLICY, RECORD_POLICY, SCHEMA_VERSION, canonical_json, fingerprint
 from ai_soc.contracts import require_schema_version, review_unit_id
 from ai_soc.evidence import DETECTORS, EvidenceRepository, ObservedAlert
-from ai_soc.ranking import BASELINES, baseline_key
+from ai_soc.ranking import BASELINES, CONTEXT, FEATURE_SCHEMAS, baseline_key
+from ai_soc.scorers import ContextScorer
 
 REVIEW_POLICIES = (GROUP_POLICY, RECORD_POLICY)
 ALL_ARCHIVED = "all_archived"
@@ -81,7 +83,7 @@ class ReplayRequest:
     detector: str | None = None
 
     def __post_init__(self) -> None:
-        if self.method not in BASELINES:
+        if self.method not in (*BASELINES, *FEATURE_SCHEMAS):
             raise ReplayError("invalid_method", f"Unsupported ranking method: {self.method!r}")
         if self.condition == ALL_ARCHIVED and self.detector is None:
             return
@@ -161,9 +163,14 @@ class ReplayEngine:
     def __init__(self, repository: EvidenceRepository) -> None:
         self.repository = repository
 
-    def run(self, request: ReplayRequest) -> dict:
+    def run(self, request: ReplayRequest, scorer: ContextScorer | None = None) -> dict:
         started = perf_counter()
         case = request.case
+        if request.method in FEATURE_SCHEMAS:
+            if scorer is None:
+                raise ReplayError("scorer_unavailable", "Import the scorer for this case's scenario before running learned ranking.")
+            if (scorer.snapshot_id, scorer.policy, scorer.model) != (case.snapshot_id, case.review_unit_policy_id, request.method):
+                raise ReplayError("scorer_incompatible", "The scorer must match the case snapshot, review policy and method.")
         anchor, units = case_units(self.repository, case, request.detector)
         membership = hashlib.sha256()
         candidate_count = 0
@@ -175,7 +182,11 @@ class ReplayEngine:
                 membership.update(canonical_json([unit.unit_id, unit.member_ids]) + b"\n")
                 candidate_count += 1
                 candidate_member_count += len(unit.member_ids)
-                yield baseline_key(request.method, anchor, unit.representative, unit.unit_id), unit
+                if request.method in BASELINES:
+                    key = baseline_key(request.method, anchor, unit.representative, unit.unit_id)
+                else:
+                    key = scorer.rank_key(anchor, unit.representative, unit.unit_id)
+                yield key, unit
 
         selected = nsmallest(case.budget_k, scored_units(), key=itemgetter(0))
         selected_ids = chain((anchor.record_id,), *(unit.member_ids for _, unit in selected))
@@ -197,6 +208,8 @@ class ReplayEngine:
             entry["observation"]["event_time_s"], entry["rank"], entry["unit_id"],
         ))
         header = _run_header(request)
+        if request.method in FEATURE_SCHEMAS:
+            header.update(scorer_id=scorer.artifact_id, feature_schema_id=scorer.feature_schema_id)
         membership_sha256 = membership.hexdigest()
         signature = {key: value for key, value in header.items() if key != "run_id"}
         signature["candidate_membership_sha256"] = membership_sha256
@@ -210,3 +223,40 @@ class ReplayEngine:
                        "from_withheld_detector": anchor.detector == request.detector},
             "ranked": ranked, "timeline": [entry["rank"] for entry in chronological],
         }
+
+
+def replay_result(repository, request: ReplayRequest, scorer=None, input_error: ReplayError | None = None) -> dict:
+    started = perf_counter()
+    try:
+        if input_error is not None:
+            raise input_error
+        return ReplayEngine(repository).run(request, scorer)
+    except ReplayError as error:
+        return failed_run(request, error.code, str(error), perf_counter() - started)
+    except (OSError, ValueError, sqlite3.Error) as error:
+        return failed_run(request, "evidence_unavailable", str(error), perf_counter() - started)
+
+
+def run_comparison(repository, case: CasePreset, detector: str, scorer=None, *,
+                   snapshot_error: ReplayError | None = None, scorer_error: ReplayError | None = None) -> dict:
+    if detector not in DETECTORS:
+        raise ReplayError("invalid_condition", "Choose a detector to withhold for the comparison.")
+    runs = []
+    for condition, withheld in ((ALL_ARCHIVED, None), (WITHHOLD_DETECTOR, detector)):
+        for method in ("host_time", CONTEXT):
+            request = ReplayRequest(case, method, condition, withheld)
+            inputs = snapshot_error or (scorer_error if method == CONTEXT else None)
+            runs.append(replay_result(repository, request, scorer, inputs))
+    for a, b in ((runs[0], runs[1]), (runs[2], runs[3])):
+        if a["status"] == b["status"] == "success" and a["candidate_membership_sha256"] != b["candidate_membership_sha256"]:
+            raise ReplayError("candidate_mismatch", "The two methods did not receive the same eligible evidence.")
+    shared = {
+        "schema_version": SCHEMA_VERSION, "case": asdict(case), "withheld_detector": detector,
+        "scorer_id": scorer.artifact_id if scorer is not None else None,
+        "status": "success" if all(run["status"] == "success" for run in runs) else "incomplete",
+    }
+    bindings = [{"method": run["method"], "condition": run["condition"],
+                 "config_fingerprint": run["config_fingerprint"],
+                 "failure_code": run["reason"]["code"] if run["reason"] else None} for run in runs]
+    return shared | {"comparison_id": uuid4().hex, "config_fingerprint": fingerprint(shared | {"runs": bindings}),
+                     "runs": runs}

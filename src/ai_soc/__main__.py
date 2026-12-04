@@ -7,16 +7,15 @@ import sqlite3
 import sys
 from importlib.metadata import version
 from pathlib import Path
-from time import perf_counter
 from zipfile import BadZipFile
 
-from ai_soc.artifacts import write_json
+from ai_soc.artifacts import save_comparison, write_json
 from ai_soc.ait_import import CorpusSpec, build_snapshot, verify_inputs
 from ai_soc.contracts import snapshot_id
 from ai_soc.evidence import DETECTORS, EvidenceRepository
-from ai_soc.ranking import BASELINES, FEATURE_SCHEMAS, LEARNED_VARIANTS
-from ai_soc.replay import ALL_ARCHIVED, WITHHOLD_DETECTOR, ReplayEngine, ReplayError
-from ai_soc.replay import ReplayRequest, failed_run, load_cases
+from ai_soc.model_registry import registered_scorer
+from ai_soc.ranking import BASELINES, CONTEXT, FEATURE_SCHEMAS, LEARNED_VARIANTS
+from ai_soc.replay import ALL_ARCHIVED, WITHHOLD_DETECTOR, ReplayError, ReplayRequest, load_cases, replay_result, run_comparison
 from ai_soc.research.folds import audit_duplicates
 from ai_soc.research.fit import fit_bundle
 from ai_soc.research.references import load_protocol, prepare_cases
@@ -105,20 +104,29 @@ def _run_replay(options: argparse.Namespace) -> int:
     cases = load_cases(options.config)
     if options.case not in cases:
         raise ReplayError("unknown_case", f"Unknown case: {options.case!r}")
-    request = ReplayRequest(cases[options.case], options.method, options.condition, options.detector)
-    started = perf_counter()
+    case = cases[options.case]
+    repository = None
+    snapshot_error = None
     try:
         repository = EvidenceRepository(options.snapshot_dir)
     except (OSError, ValueError, sqlite3.Error) as error:
-        result = failed_run(request, "snapshot_unavailable", str(error), perf_counter() - started)
-    else:
+        snapshot_error = ReplayError("snapshot_unavailable", str(error))
+    method = CONTEXT if options.command == "compare" else options.method
+    scorer = None
+    scorer_error = None
+    if snapshot_error is None and method in FEATURE_SCHEMAS:
         try:
-            result = ReplayEngine(repository).run(request)
+            scorer = registered_scorer(options.models_dir, case, method, options.scorer)
         except ReplayError as error:
-            result = failed_run(request, error.code, str(error), perf_counter() - started)
-        except (OSError, ValueError, sqlite3.Error) as error:
-            result = failed_run(request, "evidence_unavailable", str(error), perf_counter() - started)
-    write_json(options.run_dir / f"{result['run_id']}.json", result)
+            scorer_error = error
+    if options.command == "compare":
+        result = run_comparison(repository, case, options.withhold, scorer,
+                                snapshot_error=snapshot_error, scorer_error=scorer_error)
+        save_comparison(options.run_dir, result)
+    else:
+        request = ReplayRequest(case, method, options.condition, options.detector)
+        result = replay_result(repository, request, scorer, snapshot_error or scorer_error)
+        write_json(options.run_dir / f"{result['run_id']}.json", result)
     print(json.dumps(result, sort_keys=True, indent=2))
     return 0 if result["status"] == "success" else 1
 
@@ -138,6 +146,7 @@ def main() -> int:
     browser.add_argument("--config", type=Path, default=Path("configs/baseline_smoke_v1.json"))
     browser.add_argument("--snapshot-dir", type=Path, default=Path("data/snapshots/ait-ads-v1"))
     browser.add_argument("--run-dir", type=Path, default=Path("artifacts/replays"))
+    browser.add_argument("--models-dir", type=Path)
     data = commands.add_parser("data", help="Verify and import pinned AIT inputs")
     data_commands = data.add_subparsers(dest="action", required=True)
     for action in ("verify", "build"):
@@ -147,13 +156,18 @@ def main() -> int:
         if action == "build":
             action_parser.add_argument("--snapshot-dir", type=Path, required=True)
     replay = commands.add_parser("replay", help="Replay a registered evidence case")
-    replay.add_argument("--case", required=True)
-    replay.add_argument("--method", choices=BASELINES, required=True)
+    compare = commands.add_parser("compare", help="Run both ranking methods with and without one detector")
+    compare.add_argument("--withhold", choices=sorted(DETECTORS), required=True)
+    replay.add_argument("--method", choices=(*BASELINES, *FEATURE_SCHEMAS), required=True)
     replay.add_argument("--condition", choices=(ALL_ARCHIVED, WITHHOLD_DETECTOR), required=True)
     replay.add_argument("--detector", choices=sorted(DETECTORS))
-    replay.add_argument("--config", type=Path, default=Path("configs/baseline_smoke_v1.json"))
-    replay.add_argument("--snapshot-dir", type=Path, default=Path("data/snapshots/ait-ads-v1"))
-    replay.add_argument("--run-dir", type=Path, default=Path("artifacts/replays"))
+    for command in (replay, compare):
+        command.add_argument("--case", required=True)
+        command.add_argument("--scorer", help="Require this registered numeric artifact ID")
+        command.add_argument("--models-dir", type=Path)
+        command.add_argument("--config", type=Path, default=Path("configs/baseline_smoke_v1.json"))
+        command.add_argument("--snapshot-dir", type=Path, default=Path("data/snapshots/ait-ads-v1"))
+        command.add_argument("--run-dir", type=Path, default=Path("artifacts/replays"))
     cases = commands.add_parser("cases", help="Prepare offline research cases")
     cases_commands = cases.add_subparsers(dest="action", required=True)
     prepare = cases_commands.add_parser("prepare", help="Derive provisional presets and references")
@@ -225,9 +239,9 @@ def main() -> int:
         if options.command == "serve":
             from ai_soc.web.app import serve
 
-            serve(options.snapshot_dir, options.config, options.run_dir, options.bind, options.port)
+            serve(options.snapshot_dir, options.config, options.run_dir, options.bind, options.port, options.models_dir)
             return 0
-        if options.command == "replay":
+        if options.command in ("replay", "compare"):
             return _run_replay(options)
         if options.command in ("fit", "model") or (options.command == "folds" and options.action == "prepare"):
             print(json.dumps(_training_command(options), sort_keys=True, indent=2))

@@ -37,3 +37,9 @@ def write_json(path: Path, result: dict) -> None:
             staged_path.replace(path)
         finally:
             staged_path.unlink(missing_ok=True)
+
+
+def save_comparison(run_dir: Path, comparison: dict) -> None:
+    for result in comparison["runs"]:
+        write_json(run_dir / f"{result['run_id']}.json", result)
+    write_json(run_dir / "comparisons" / f"{comparison['comparison_id']}.json", comparison)

@@ -1,15 +1,19 @@
 const replayForm = document.querySelector("[data-replay-form]");
 
 if (replayForm) {
-  const button = replayForm.querySelector("button[type=submit]");
-  replayForm.addEventListener("submit", () => {
+  const buttons = [...replayForm.querySelectorAll("button[type=submit]")];
+  const captions = buttons.map((button) => button.textContent);
+  replayForm.addEventListener("submit", (event) => {
+    if (replayForm.getAttribute("aria-busy") === "true") {
+      event.preventDefault();
+      return;
+    }
     replayForm.setAttribute("aria-busy", "true");
-    button.textContent = "Running replay…";
-    button.disabled = true;
+    const submitter = event.submitter || buttons[0];
+    submitter.textContent = submitter.dataset.working;
   });
   window.addEventListener("pageshow", () => {
     replayForm.removeAttribute("aria-busy");
-    button.textContent = "Run replay";
-    button.disabled = false;
+    buttons.forEach((button, index) => { button.textContent = captions[index]; });
   });
 }
