@@ -80,6 +80,8 @@ flowchart LR
 
 Product acceptance depends on a working, inspectable comparison. Whether the learned method improves recovery is a research outcome.
 
+The executed acceptance crosswalk binds AC-01–AC-06 to the pinned defense demo, synthetic edge cases and the frozen assessment. It records source-byte verification, the withheld-anchor check, reference-store isolation and export reproduction. [Acceptance evidence](../experiments/2026-12-04-m8-reproduction/README.md#product-acceptance-crosswalk)
+
 ## Design and evaluation handoff
 
 - **Architecture.** The [HLD](HLD.md) records the approved application, shared local replay and portable CPU fitting. The [LLD](LLD.md) records the approved replay, inspection and export contracts.

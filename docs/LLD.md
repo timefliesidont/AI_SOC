@@ -116,6 +116,8 @@ The batch engine gives all rankers in one replay condition the same independentl
 
 ## Verification plan
 
+The report directory is published after all tables and figures are built, with a manifest recording their file digests. The two illustrative timeline tables map each plotted rank to its source locator and corresponding frozen prediction file. [Report artifact manifest](../experiments/2026-12-04-m8-reproduction/report-manifest.json)
+
 | Test focus | Planned expected result | PRD check |
 |---|---|---|
 | Corpus identity and join | Expected hashes, counts and ordering checks pass. Two raw records with the same normalized timestamp and signature still have different source IDs. A lookup returns exact source bytes. | AC-01, AC-03 |

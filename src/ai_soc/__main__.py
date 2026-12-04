@@ -274,6 +274,12 @@ def main() -> int:
         task.add_argument("--snapshot-dir", type=Path, default=Path("data/snapshots/ait-ads-v1"))
         task.add_argument("--run-dir", type=Path, required=True)
 
+    report = commands.add_parser("report", help="Prepare academic evidence from a verified evaluation")
+    reports = report.add_subparsers(dest="action", required=True)
+    build = reports.add_parser("build", help="Build source-linked tables and figures")
+    for argument in ("predictions", "assessment", "output-assessment", "timing", "output"):
+        build.add_argument(f"--{argument}", type=Path, required=True)
+
     options = parser.parse_args()
     if options.command is None:
         parser.print_help()
@@ -288,6 +294,13 @@ def main() -> int:
             return _run_replay(options)
         if options.command in ("fit", "model") or (options.command == "folds" and options.action == "prepare"):
             print(json.dumps(_training_command(options), sort_keys=True, indent=2))
+            return 0
+        if options.command == "report":
+            from ai_soc.research.report import build_report
+
+            result = build_report(options.predictions, options.assessment, options.output_assessment,
+                                  options.timing, options.output)
+            print(json.dumps(result, sort_keys=True, indent=2))
             return 0
         if options.command == "evaluate":
             if options.action == "plan":

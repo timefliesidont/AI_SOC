@@ -195,7 +195,7 @@ Average valid paired case differences within each scenario, then average the sce
 
 ## 9. Report and presentation outputs
 
-Populate these templates after the corresponding experiment passes. All metric cells are pending.
+The verified report tables and figures implement these outputs. The report manifest binds them to the prediction, assessment and timing files. [M8 report evidence](../experiments/2026-12-04-m8-reproduction/README.md)
 
 | Table | Intended columns or rows | Interpretation |
 |---|---|---|
@@ -219,7 +219,7 @@ Planned figures include a grouped paired-dot plot by scenario and detector at 20
 
 ## 10. Approval and acceptance gates
 
-The locked M7 E1–E5 run covered 448 cells with identical stable predictions on a second run. Both verifications passed source and chronology checks, and the separate assessments matched byte-for-byte. The grouped top-20 E6 pool and repeat draw are ready for adjudication. The named Codex first pass and immediate same-reviewer repeat produced reproducible E6 bounds. The output review verified 13 distinct unrelated case-units in one scenario, below the comparison thresholds of 16 units and four scenarios. [M7 runbook and checkpoint](../experiments/2026-12-04-m7-evaluation/README.md)
+The locked M7 E1–E5 run covered 448 cells with identical stable predictions on a second run. Both verifications passed source and chronology checks, and the separate assessments matched byte-for-byte. The grouped top-20 E6 pool and repeat draw were adjudicated under D024. The named Codex first pass and immediate same-reviewer repeat produced reproducible E6 bounds. The output review verified 13 distinct unrelated case-units in one scenario, below the comparison thresholds of 16 units and four scenarios. [M7 runbook and checkpoint](../experiments/2026-12-04-m7-evaluation/README.md)
 
 ### Approved protocol and Step 8 handoff
 

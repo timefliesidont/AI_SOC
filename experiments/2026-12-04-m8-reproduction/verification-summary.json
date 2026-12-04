@@ -1,0 +1,124 @@
+{
+  "assessment": {
+    "assessment_sha256": "e87790d67765118af7f8a8f5c319b2a68ae4cec3a71a4278c859a9a98024cfca",
+    "verification_cells": 448
+  },
+  "clean_tests": "64 passed in 87.01s (0:01:27)",
+  "dependency_lock_file_sha256": "5598043a538d3b6c07145582059ef325a44fb2c07a50664856e133a983735cd8",
+  "e1_e5_byte_identical": true,
+  "e6": {
+    "distinct_unrelated_case_units": 13,
+    "output_assessment_sha256": "82a9c2285cfb5822e25325cdcc6794feab765ba18f4ed27a9766dc43582003ef",
+    "scenarios_with_unrelated": 1,
+    "unrelated_comparison_allowed": false
+  },
+  "e6_byte_identical": true,
+  "environment": {
+    "platform": "macOS-15.1.1-arm64-arm-64bit",
+    "python": "3.12.4"
+  },
+  "frozen_inputs": {
+    "case_catalog_sha256": "adc3dd770a14051dbc4b535dbffafd1e193bab9944d9067504051b4299ded265",
+    "duplicate_index_sha256": "58ca9fe9be5b3be1d0142349589334d7acdba9b3706bec80ad9612140780c885",
+    "fit_examples_sha256": "a7a2f47d3a1845282f2f63b7fdb3fdeae5efbc78f9d84c90129d71fc95b8f6c3",
+    "protocol_sha256": "53f06bfdc586fcbfd5228ba0b1c392e8c04a2dc8eb19fd9b75daf14a86f9cc76",
+    "ready_checks": 128,
+    "ready_report_file_sha256": "03d916f35ca114720b74ff9d40f1c5c2c2fb64060f3541adb30725266da46a41",
+    "review_file_sha256": {
+      "initial_repeat_sha256": "ea151569044a967f0b212e027eda06fdfc726af82ea2eef8e4e34196c1a0e638",
+      "initial_review_sha256": "a1f49a350b13791adb81714e7c3a2a5a57babf117e8ea612e4ede6870f04d1e7",
+      "reserve_repeat_sha256": "871fd698aaa00adb37f9d8de430d9208b157c2b275a8101656bd9cd4e6d96059",
+      "reserve_review_sha256": "308a6d448ea3be21ebac71075ed1b1fa28dcc9841510f6e50831dfac03c8d23a"
+    },
+    "snapshot_file_sha256": {
+      "evidence.sqlite": "845b947e841ed0e8ee87b4376ab42491f256d9e5e507524743c4762b30339b1a",
+      "references.sqlite": "f88a32b7eff936dc93a64629bf67eeabbfeb4f3597538a45be9682b7d5a0df80"
+    },
+    "snapshot_id": "6c8b8c110c98669d33a29518647fa31473d6eb81dec6ed079d97cfeb021ea626",
+    "strict_reference_database_sha256": "ffd265c442432accee2c85a197f7a9bfa2530ea8523bb0a28137d87dc70ee4ef"
+  },
+  "inputs": {
+    "dataset_release_id": "ait-ads-v1",
+    "importer_version": 1,
+    "input_sha256": {
+      "ait_ads.zip": "9f0595c4ebe56ac9223763881f55369dd4f249a8108064e4ae108eb3309aeeb9",
+      "alerts_csv.zip": "2bf1a81527a3fe15d92079a7834c9d77c5305546e15569657d2097d6294825c3",
+      "labels.csv": "633e09b42772eabbbe5b48598220860eead60b7352efb01973fc45a5034290c0"
+    },
+    "observation_schema_version": 1,
+    "phase_window_count": 79,
+    "scenario_count": 8,
+    "schema_version": 1,
+    "snapshot_id": "6c8b8c110c98669d33a29518647fa31473d6eb81dec6ed079d97cfeb021ea626"
+  },
+  "offline_defense": {
+    "archival_source_route_samples": 12,
+    "case_id": "fox-later",
+    "cells": [
+      {
+        "candidate_count": 4286,
+        "citation_occurrences": 1725,
+        "condition": "all_archived",
+        "elapsed_s": 3.7887791669927537,
+        "method": "host_time",
+        "selected_count": 20
+      },
+      {
+        "candidate_count": 4286,
+        "citation_occurrences": 100,
+        "condition": "all_archived",
+        "elapsed_s": 3.0512194170150906,
+        "method": "logistic_context",
+        "selected_count": 20
+      },
+      {
+        "candidate_count": 3445,
+        "citation_occurrences": 2449,
+        "condition": "withhold_detector",
+        "elapsed_s": 3.34421683405526,
+        "method": "host_time",
+        "selected_count": 20
+      },
+      {
+        "candidate_count": 3445,
+        "citation_occurrences": 1728,
+        "condition": "withhold_detector",
+        "elapsed_s": 3.150614749873057,
+        "method": "logistic_context",
+        "selected_count": 20
+      }
+    ],
+    "config_fingerprint": "cdde4fe4fce41512b5090e62ed7129c9cd0149487e405a64fb81d66dec8d5f0b",
+    "missing_diagnostic": "scorer_unavailable",
+    "reproductions": 2,
+    "scorer_id": "da4a2888a1522b46b6eba71cb44d93c27177ae2ed68dc28e4d6f7cd7982937ad",
+    "unique_citations_resolved_from_original_archive": 2556,
+    "withheld_detector": "aminer"
+  },
+  "prediction_seconds": 264.38078962499276,
+  "prediction_stable_sha256": "de66d5fd4656a7d0fc3bd4683ce47ee6a71894c35fde9ca57da6c23825c4c6f2",
+  "prediction_verification": {
+    "adjacent_timestamp_ties": 13496,
+    "cells": 448,
+    "chronology_violations": 0,
+    "citation_integrity_failures": 0,
+    "citation_occurrences": 1108711,
+    "distinct_citations_by_case_policy": 236150,
+    "prediction_sha256": "cc55bd1d1e97b35c7636df127ba77239d5af747ce543a029785d55cd697e33ba",
+    "schema_version": 1,
+    "stable_predictions_matched": true,
+    "verification_sha256": "08439cde377b03b822c124c2887adaee106bff204efb9d3d16b0754e42dadf17"
+  },
+  "predictions": 448,
+  "reference_isolation": {
+    "altered_reference_input_ignored_by_replay": true,
+    "cells": 4,
+    "comparison_fingerprint": "cdde4fe4fce41512b5090e62ed7129c9cd0149487e405a64fb81d66dec8d5f0b"
+  },
+  "report_byte_identical": true,
+  "report_code_worktree_tests": "64 passed in 94.64s (0:01:34)",
+  "report_file_count": 16,
+  "report_manifest_sha256": "194f40e3cbb87bc92ee7b7ed8abbebd38aa77d96bd123045505c1b747adc8271",
+  "reproduced_revision": "3418b0d7f2943c59eea4c8cfc18de688997343ea",
+  "schema_version": 1
+}

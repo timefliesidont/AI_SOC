@@ -1,12 +1,12 @@
 # AI-augmented SOC
 
-This semester research project studies incident evidence reconstruction under incomplete telemetry. Given an analyst-selected AIT-ADS v1 alert, the planned prototype will compare learned evidence ranking with a host-and-time baseline at a fixed review budget. It will replay each case with all archived detector outputs and with one detector withheld.
+This semester research project studies incident evidence reconstruction under incomplete telemetry. Given an analyst-selected AIT-ADS v1 alert, the local prototype compares learned evidence ranking with a host-and-time baseline at a fixed review budget. It replays each case with all archived detector outputs and with one detector withheld.
 
 ## Project status
 
-Step 8 is underway under approved decision D021. The real-case baseline is available through the CLI and local investigation browser. M3 passed pre-fit readiness for both review policies. M5 verified the portable ranker across eight outer folds. The next milestone connects the imported ranker to the browser and CLI comparison. [M5 verification](experiments/2026-12-04-m5-portable-ranker/README.md) · [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Worklog](docs/WORKLOG.md)
+The browser and CLI reproduce the paired investigation on a pinned archive with an imported numeric scorer. The held-out evaluation covers 448 ranked cells, both review-unit policies and the frozen E6 review. Report-ready tables, figures and clean reproduction commands are in the M8 record. [M7 evaluation](experiments/2026-12-04-m7-evaluation/README.md) · [M8 report evidence](experiments/2026-12-04-m8-reproduction/README.md) · [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Worklog](docs/WORKLOG.md)
 
-## Verify the current milestone
+## Run the local prototype
 
 With CPython 3.12 and `uv` 0.13.12 available, run these commands from the repository root.
 
@@ -25,10 +25,11 @@ uv run --locked python -m ai_soc replay --case fox-later --method host_time --co
 The M2 runbook covers the paired AMiner withholding replay, expected counts and source checks. [M2 baseline replay](experiments/2026-12-04-m2-baseline/README.md)
 
 ```sh
-uv run --locked python -m ai_soc serve --bind 127.0.0.1 --port 5000
+uv run --locked python -m ai_soc serve --bind 127.0.0.1 --port 5000 \
+  --models-dir artifacts/research/m5-verified
 ```
 
-Open [the local investigation view](http://127.0.0.1:5000/) to run the baseline and inspect the original source records. [M4 baseline browser](experiments/2026-12-04-m4-browser/README.md)
+Open [the local investigation view](http://127.0.0.1:5000/) to compare the two rankers and inspect cited source records. Prepare the local model registry with the M5 runbook before using the learned scorer. [M5 training](experiments/2026-12-04-m5-portable-ranker/README.md) · [M6 defense demo](experiments/2026-12-04-m6-comparison/README.md)
 
 ## Research and reproduction
 
