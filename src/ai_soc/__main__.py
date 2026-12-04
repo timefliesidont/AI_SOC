@@ -14,18 +14,66 @@ from ai_soc.artifacts import write_json
 from ai_soc.ait_import import CorpusSpec, build_snapshot, verify_inputs
 from ai_soc.contracts import snapshot_id
 from ai_soc.evidence import DETECTORS, EvidenceRepository
-from ai_soc.ranking import BASELINES
+from ai_soc.ranking import BASELINES, FEATURE_SCHEMAS, LEARNED_VARIANTS
 from ai_soc.replay import ALL_ARCHIVED, WITHHOLD_DETECTOR, ReplayEngine, ReplayError
 from ai_soc.replay import ReplayRequest, failed_run, load_cases
 from ai_soc.research.folds import audit_duplicates
+from ai_soc.research.fit import fit_bundle
 from ai_soc.research.references import load_protocol, prepare_cases
 from ai_soc.research.review import import_review, prepare_base_review, prepare_repeat_review, prepare_reserve_review
 from ai_soc.research.support import check_readiness
+from ai_soc.research.training import TrainingWorkspace, register_scorer, select_c, train_fold
+from ai_soc.scorers import C_GRID
 
 
 def _research_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--config", type=Path, default=Path("configs/evaluation_v1.json"))
     parser.add_argument("--snapshot-dir", type=Path, default=Path("data/snapshots/ait-ads-v1"))
+
+
+def _training_inputs(parser: argparse.ArgumentParser) -> None:
+    _research_arguments(parser)
+    parser.add_argument("--draft-dir", type=Path, default=Path("artifacts/research/m3-pre-fit"))
+    parser.add_argument("--readiness-dir", type=Path, default=Path("artifacts/research/m3-final-readiness"))
+    parser.add_argument("--fold", required=True)
+    parser.add_argument("--run-dir", type=Path, required=True)
+
+
+def _training_variant(parser: argparse.ArgumentParser, required: bool = True) -> None:
+    parser.add_argument("--policy", choices=sorted({policy for policy, _ in LEARNED_VARIANTS}), required=required)
+    parser.add_argument("--model", choices=tuple(FEATURE_SCHEMAS), required=required)
+
+
+def _training_command(options: argparse.Namespace) -> dict:
+    if options.command == "fit":
+        c = next((approved for approved in C_GRID if approved == options.c), options.c)
+        return fit_bundle(options.bundle, c, options.run_dir)
+    if options.command == "model" and options.action == "import":
+        return register_scorer(options.bundle, options.artifact, options.run_dir)
+    protocol = load_protocol(options.config)
+    if options.command == "model" and options.action == "select":
+        results = [json.loads(path.read_bytes()) for path in options.inner_result]
+        selection = select_c(protocol, options.fold, options.policy, options.model, results)
+        write_json(options.run_dir / "selection.json", selection)
+        return selection
+    workspace = TrainingWorkspace.open(options.snapshot_dir, protocol, options.draft_dir, options.readiness_dir)
+    if options.command == "folds":
+        return workspace.prepare(options.fold, options.partition, options.policy, options.model, options.run_dir)
+    if options.action == "validate":
+        result = workspace.validate(options.fold, options.partition, options.bundle, options.artifact)
+        write_json(options.run_dir / "inner-validation.local.json", result)
+        return result
+    if bool(options.policy) != bool(options.model):
+        raise ValueError("Choose both a review policy and a model, or omit both to use all approved variants")
+    variants = [(options.policy, options.model)] if options.policy else LEARNED_VARIANTS
+    folds = [f"holdout-{scenario}" for scenario in protocol["scenarios"]] if options.fold == "all" else [options.fold]
+    results = []
+    for fold_id in folds:
+        for policy, model in variants:
+            results.append(train_fold(workspace, fold_id, policy, model, options.run_dir / fold_id / policy / model))
+    result = {"schema_version": 1, "status": "success", "folds": results}
+    write_json(options.run_dir / "summary.json", result)
+    return result
 
 
 def _offline_command(options: argparse.Namespace) -> tuple[dict, int]:
@@ -141,6 +189,33 @@ def main() -> int:
     readiness.add_argument("--initial", type=Path, nargs=4, metavar=("PACKETS", "JUDGMENTS", "REPEAT_PACKETS", "REPEAT_JUDGMENTS"))
     readiness.add_argument("--reserve", type=Path, nargs=4, metavar=("PACKETS", "JUDGMENTS", "REPEAT_PACKETS", "REPEAT_JUDGMENTS"))
     readiness.add_argument("--run-dir", type=Path, required=True)
+    bundle = folds_commands.add_parser("prepare", help="Export one isolated numeric training partition")
+    _training_inputs(bundle)
+    _training_variant(bundle)
+    bundle.add_argument("--partition", required=True, help="Inner validation scenario name or refit")
+    fit = commands.add_parser("fit", help="Fit one portable numeric scorer")
+    fit.add_argument("--bundle", type=Path, required=True)
+    fit.add_argument("--c", type=float, required=True)
+    fit.add_argument("--run-dir", type=Path, required=True)
+    model = commands.add_parser("model", help="Import numeric scorers or run local nested selection")
+    model_commands = model.add_subparsers(dest="action", required=True)
+    imported_model = model_commands.add_parser("import", help="Check and register scorer provenance and parity")
+    inner = model_commands.add_parser("validate", help="Score a candidate only on its matching inner scenario")
+    for command in (inner, imported_model):
+        command.add_argument("--bundle", type=Path, required=True)
+        command.add_argument("--artifact", type=Path, required=True)
+    imported_model.add_argument("--run-dir", type=Path, required=True)
+    _training_inputs(inner)
+    inner.add_argument("--partition", required=True)
+    selection = model_commands.add_parser("select", help="Select C using only the supplied inner results")
+    selection.add_argument("--config", type=Path, default=Path("configs/evaluation_v1.json"))
+    selection.add_argument("--fold", required=True)
+    selection.add_argument("--run-dir", type=Path, required=True)
+    selection.add_argument("--inner-result", type=Path, nargs="+", required=True)
+    _training_variant(selection)
+    train = model_commands.add_parser("train", help="Run preparation, fit, inner selection and import locally")
+    _training_inputs(train)
+    _training_variant(train, required=False)
 
     options = parser.parse_args()
     if options.command is None:
@@ -154,6 +229,9 @@ def main() -> int:
             return 0
         if options.command == "replay":
             return _run_replay(options)
+        if options.command in ("fit", "model") or (options.command == "folds" and options.action == "prepare"):
+            print(json.dumps(_training_command(options), sort_keys=True, indent=2))
+            return 0
         if options.command != "data":
             result, status = _offline_command(options)
             print(json.dumps(result, sort_keys=True, indent=2))

@@ -97,6 +97,8 @@ The local machine reports an Apple M1 and 8 GB unified memory. The initial score
 
 The cloud option supplies temporary fitting compute. The replay service, evidence database, raw archive and held-out assessment are local, and the defense demo runs from already-imported artifacts. If local bundle preparation or replay becomes the limiting stage, record that result and propose a targeted change. Hosted provider choice and any transfer of real project bundles require a separate decision.
 
+M5 implements this boundary with numeric-only fit directories and local model selection. Each inner validation replays the assigned scenario against its frozen documented reference. The portable artifact contains a linear score and one fitted scalar transform. The import path verifies parity with standard-library arithmetic. Registered scorers retain the expected fit provenance. [M5 evidence](../experiments/2026-12-04-m5-portable-ranker/README.md)
+
 ## Local operation and failure handling
 
 - Prepare data and fit models outside the browser request path. Run one local browser application on a loopback address. Start with one bounded replay at a time and use the offline runner for full benchmark batches. There are no measured latency or throughput targets yet. Record build time, snapshot size, feature generation memory, fitting memory and time by host, and representative local replay timings during implementation and evaluation.

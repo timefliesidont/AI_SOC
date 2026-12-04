@@ -1,8 +1,38 @@
 """Observation-only ranking for the archived incident replay."""
 
+from math import log1p
+
+from ai_soc.contracts import GROUP_POLICY, RECORD_POLICY
 from ai_soc.evidence import ObservedAlert
 
 BASELINES = ("host_time", "time_only")
+CONTEXT = "logistic_context"
+ABLATION = "logistic_context_ablation"
+FEATURE_NAMES = (
+    "log_abs_dt", "after_anchor", "reporting_match", "reporting_available",
+    "endpoint_overlap", "endpoint_available", "same_detector", "same_detector_signature",
+)
+FEATURE_SCHEMAS = {CONTEXT: "context-pair-v1", ABLATION: "context-pair-ablation-v1"}
+LEARNED_VARIANTS = ((GROUP_POLICY, CONTEXT), (GROUP_POLICY, ABLATION), (RECORD_POLICY, CONTEXT))
+
+
+def feature_names(method: str) -> tuple[str, ...]:
+    if method not in FEATURE_SCHEMAS:
+        raise ValueError("Unsupported contextual feature schema")
+    return FEATURE_NAMES if method == CONTEXT else FEATURE_NAMES[:6]
+
+
+def features(anchor: ObservedAlert, record: ObservedAlert) -> tuple[float, ...]:
+    dt = record.event_time_s - anchor.event_time_s
+    reporting_match, reporting_available = reporting_identity(anchor, record)
+    anchor_endpoints = {anchor.src_ip, anchor.dest_ip} - {None}
+    record_endpoints = {record.src_ip, record.dest_ip} - {None}
+    same_detector = anchor.detector == record.detector
+    return (
+        log1p(abs(dt)), float(dt > 0), float(reporting_match), float(reporting_available),
+        float(bool(anchor_endpoints & record_endpoints)), float(bool(anchor_endpoints and record_endpoints)),
+        float(same_detector), float(same_detector and bool(anchor.signature) and anchor.signature == record.signature),
+    )
 
 
 def reporting_identity(anchor: ObservedAlert, record: ObservedAlert) -> tuple[bool, bool]:

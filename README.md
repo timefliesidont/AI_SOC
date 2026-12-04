@@ -4,7 +4,7 @@ This semester research project studies incident evidence reconstruction under in
 
 ## Project status
 
-Step 8 is underway under approved decision D021. The real-case baseline is available through the CLI and local investigation browser. M3 passed pre-fit readiness for both review policies. Portable trainer and scorer import are next. [M3 verification](experiments/2026-12-04-m3-pre-fit/README.md) · [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Worklog](docs/WORKLOG.md)
+Step 8 is underway under approved decision D021. The real-case baseline is available through the CLI and local investigation browser. M3 passed pre-fit readiness for both review policies. M5 verified the portable ranker across eight outer folds. The next milestone connects the imported ranker to the browser and CLI comparison. [M5 verification](experiments/2026-12-04-m5-portable-ranker/README.md) · [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Worklog](docs/WORKLOG.md)
 
 ## Verify the current milestone
 

@@ -95,7 +95,7 @@ M0 resolved the planned pins without changes. The base runtime and optional grou
 
 Estimated focused effort assumes one developer, the current AIT archives, and the approved scope. Estimates exclude long-running jobs and reviewer scheduling. Start integration from fixtures, then verify one real archive case before running the complete benchmark.
 
-**Execution status.** M0 was committed as `51b4016`, M1 as `161894c`, and M2 as `86f2fdc` on 2026-12-04. M4 ran the baseline through the browser, matched the CLI engine and verified source inspection before its commit `f94dcfb`. M3 passed all 128 fit checks across both unit policies after the approved reserve and recorded its immediate same-reviewer deviation under D022. The next milestone is M5. [M2 record](../experiments/2026-12-04-m2-baseline/README.md) · [M3 record](../experiments/2026-12-04-m3-pre-fit/README.md) · [M4 record](../experiments/2026-12-04-m4-browser/README.md)
+**Execution status.** M0 was committed as `51b4016`, M1 as `161894c`, and M2 as `86f2fdc` on 2026-12-04. M4 ran the baseline through the browser, matched the CLI engine and verified source inspection before its commit `f94dcfb`. M3 passed all 128 fit checks after the approved reserve. M5 produced 192 bundles, 528 converged fits, 504 inner validations and 24 verified outer scorer imports. The next milestone is M6. [M2 record](../experiments/2026-12-04-m2-baseline/README.md) · [M3 record](../experiments/2026-12-04-m3-pre-fit/README.md) · [M4 record](../experiments/2026-12-04-m4-browser/README.md) · [M5 record](../experiments/2026-12-04-m5-portable-ranker/README.md)
 
 | Milestone | Depends on | Output and acceptance | Effort / complexity |
 |---|---|---|---|
@@ -142,6 +142,8 @@ These are Step 8 command contracts. Implement and verify them in milestone order
 | Real-AIT checks | `uv run --locked pytest -q -m ait` with local artifact paths supplied by the documented config | Explicit acceptance report using the pinned corpus and previously produced artifacts. |
 
 After environment sync, invoke the Python commands from the locked environment with `uv run --locked` and the appropriate group. For each outer fold and model variant, prepare the seven fit partitions, fit and import three candidates per partition, and assess them locally on the matching inner validation scenario. Run `model select`, prepare the complete outer development partition, refit with the selected C and import the final artifact. For eight outer folds and three learned variants (grouped context, grouped ablation, and record context), plan up to 528 optimizer fits, plus the separate fitted signature-propensity tables. This is a schedule count. Fit one partition at a time and reuse immutable training feature bundles across the C grid. Verify fixture and real-case timings before estimating full-run CPU and storage cost.
+
+The implemented local driver is `model train --fold all --run-dir <path>`. The single-stage `model validate` command takes the expected bundle, numeric artifact and assigned inner partition. The scorer remains bound to the specified fold and review/feature policy. [M5 reproduction](../experiments/2026-12-04-m5-portable-ranker/README.md#reproduce)
 
 ### Browser delivery
 

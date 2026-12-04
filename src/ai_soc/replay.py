@@ -107,6 +107,11 @@ def unit_id(record: ObservedAlert, policy: str) -> str:
 
 def build_units(records: Iterable[ObservedAlert], anchor: ObservedAlert, policy: str) -> Iterator[ReviewUnit]:
     """Yield permitted units in recorded-time and unit-ID order from a time-ordered stream."""
+    if policy == RECORD_POLICY:
+        for record in records:
+            if record.record_id != anchor.record_id:
+                yield ReviewUnit(record.record_id, record, (record.record_id,))
+        return
     anchor_id = unit_id(anchor, policy)
     for _, observations in groupby(records, key=lambda record: record.event_time_s):
         groups = {}
@@ -117,6 +122,20 @@ def build_units(records: Iterable[ObservedAlert], anchor: ObservedAlert, policy:
         for identity, members in sorted(groups.items()):
             members.sort(key=lambda record: record.record_id)
             yield ReviewUnit(identity, members[0], tuple(record.record_id for record in members))
+
+
+def case_units(repository: EvidenceRepository, case: CasePreset, detector: str | None = None):
+    if repository.snapshot_id != case.snapshot_id:
+        raise ReplayError("snapshot_mismatch", "The case belongs to another snapshot")
+    try:
+        anchor = repository.get_anchor(case.anchor_record_id)
+    except LookupError as error:
+        raise ReplayError("anchor_unavailable", str(error)) from error
+    bounds = case.window_start_s, case.window_end_s
+    if anchor.scenario_id != case.scenario_id or not bounds[0] <= anchor.event_time_s < bounds[1]:
+        raise ReplayError("invalid_case", "The supplied anchor is outside the case scenario or window")
+    observations = repository.iter_observations(case.scenario_id, bounds, DETECTORS - {detector})
+    return anchor, build_units(observations, anchor, case.review_unit_policy_id)
 
 
 def _run_header(request: ReplayRequest) -> dict:
@@ -145,19 +164,7 @@ class ReplayEngine:
     def run(self, request: ReplayRequest) -> dict:
         started = perf_counter()
         case = request.case
-        if self.repository.snapshot_id != case.snapshot_id:
-            raise ReplayError("snapshot_mismatch", "The case belongs to another snapshot")
-        try:
-            anchor = self.repository.get_anchor(case.anchor_record_id)
-        except LookupError as error:
-            raise ReplayError("anchor_unavailable", str(error)) from error
-        bounds = case.window_start_s, case.window_end_s
-        if anchor.scenario_id != case.scenario_id or not bounds[0] <= anchor.event_time_s < bounds[1]:
-            raise ReplayError("invalid_case", "The supplied anchor is outside the case scenario or window")
-
-        visible = DETECTORS - {request.detector}
-        observations = self.repository.iter_observations(case.scenario_id, bounds, visible)
-        units = build_units(observations, anchor, case.review_unit_policy_id)
+        anchor, units = case_units(self.repository, case, request.detector)
         membership = hashlib.sha256()
         candidate_count = 0
         candidate_member_count = 0

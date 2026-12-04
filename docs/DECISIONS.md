@@ -159,6 +159,8 @@ For subsequent decisions record date, alternatives, evidence, trade-offs, conseq
 
 **Acceptance.** The user approved this protocol on 2026-12-04 after reviewing the preflight. D020 records the bounded negative-review addition. Authorization covers Step 7 planning.
 
+**Execution.** M5 applies the approved grid to grouped context, grouped ablation and record context. It persists the matching inner results and uses the selected setting for each outer refit. The fit bundles contain only numeric features, binary labels, weights and opaque tokens. [M5 runbook and verification](../experiments/2026-12-04-m5-portable-ranker/README.md)
+
 ## D019 — Source masks, endpoints and completion — Accepted, 2026-12-04
 
 **Context and evidence.** All candidate windows have multiple source references, with uneven detector contributions. The dataset authors describe dependent Wazuh alerts triggered by Suricata. Controlled alert omission and incomplete judgments have precedent. A single pooled source-loss mean would hide availability and case-mix differences.
